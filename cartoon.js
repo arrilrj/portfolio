@@ -284,3 +284,184 @@
     const t3 = apex ? setTimeout(apex, dur * 0.5) : 0;
     const sp = trail ? setInterval(spark, 38) : 0;
 
+    const up = "cubic-bezier(0.2, 0.7, 0.3, 1)";
+    const down = "cubic-bezier(0.7, 0, 0.9, 0.5)";
+    const anims = [
+      hy.animate(
+        [
+          { transform: "translateY(0) scale(1, 1)", easing: "ease-out" },
+          { offset: 0.12, transform: "translateY(0) scale(1.2, 0.76)", easing: "ease-in" },
+          { offset: 0.22, transform: "translateY(0) scale(0.88, 1.2)", easing: up },
+          { offset: 0.52, transform: `translateY(${-h}px) scale(0.96, 1.06)`, easing: down },
+          { offset: 0.84, transform: "translateY(0) scale(0.92, 1.1)", easing: "ease-out" },
+          { offset: 0.92, transform: "translateY(0) scale(1.22, 0.74)", easing: "ease-out" },
+          { offset: 1, transform: "translateY(0) scale(1, 1)" },
+        ],
+        { duration: dur },
+      ),
+      shadow.animate(
+        [
+          { transform: "scale(1)", opacity: 0.35, offset: 0 },
+          { transform: "scale(0.5)", opacity: 0.12, offset: 0.52 },
+          { transform: "scale(1)", opacity: 0.35, offset: 1 },
+        ],
+        { duration: dur },
+      ),
+    ];
+    if (flip) {
+      anims.push(
+        spin.animate(
+          [
+            { transform: "rotate(0deg)", offset: 0 },
+            { transform: "rotate(0deg)", offset: 0.2, easing: "cubic-bezier(0.4, 0, 0.3, 1)" },
+            { transform: "rotate(360deg)", offset: 0.84 },
+            { transform: "rotate(360deg)", offset: 1 },
+          ],
+          { duration: dur },
+        ),
+      );
+    }
+    const ax = hx.animate(
+      [
+        { transform: `translateX(${cur}px)` },
+        { transform: `translateX(${x}px)` },
+      ],
+      {
+        duration: dur * 0.64,
+        delay: dur * 0.2,
+        easing: "cubic-bezier(0.45, 0.05, 0.55, 0.95)",
+        fill: "both",
+      },
+    );
+    anims.push(ax);
+    await Promise.all(anims.map((a) => a.finished));
+    clearTimeout(t1);
+    clearTimeout(t2);
+    clearTimeout(t3);
+    clearInterval(sp);
+    pip.classList.remove("air");
+    place(x);
+    ax.cancel();
+    puffs();
+  }
+
+  async function hop(x, text, prop) {
+    if (!ready) return;
+    if (hopping) {
+      want = { x, text, prop };
+      return;
+    }
+    if (reduce) {
+      if (prop) pip.dataset.prop = prop;
+      place(x);
+      if (text) say(text);
+      return;
+    }
+    hopping = true;
+    const dist = Math.abs(x - cur);
+    const swap = prop ? () => (pip.dataset.prop = prop) : null;
+    if (dist >= 220) {
+      const dur = Math.min(1250, 760 + dist * 0.45);
+      if (text) say(text, dur + 900);
+      await leg(x, 70 + Math.min(dist, 600) * 0.24, dur, true, true, swap);
+    } else if (dist > 4) {
+      if (text) say(text, 1700);
+      const mid = cur + (x - cur) / 2;
+      await leg(mid, 44, 400, false, false, null);
+      await leg(x, 44, 400, false, false, swap);
+    } else {
+      if (text) say(text, 1500);
+      await leg(cur, 78, 760, true, true, swap);
+    }
+    if (prop) pip.dataset.prop = prop;
+    pip.classList.add("flash");
+    setTimeout(() => pip.classList.remove("flash"), 600);
+    hopping = false;
+    if (want) {
+      const n = want;
+      want = null;
+      hop(n.x, n.text, n.prop);
+    }
+  }
+
+  const spy = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const id = Object.keys(sections).find((k) => sections[k] === en.target);
+        if (!id || id === current) return;
+        current = id;
+        hop(slotX(id), LINES[id], id);
+      });
+    },
+    { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
+  );
+  Object.values(sections).forEach((s) => s && spy.observe(s));
+
+  btn.addEventListener("click", () => {
+    hop(cur, CLICK_LINES[Math.floor(Math.random() * CLICK_LINES.length)], current);
+  });
+  if (cursorEl) {
+    btn.addEventListener("mouseenter", () => cursorEl.classList.add("hover"));
+    btn.addEventListener("mouseleave", () => cursorEl.classList.remove("hover"));
+  }
+
+  window.addEventListener("resize", () => {
+    if (!hopping) place(slotX(current));
+  });
+
+  const start = () => {
+    ready = true;
+    pip.dataset.prop = "about";
+    place(slotX(current));
+    pip.classList.add("on");
+    if (!reduce) {
+      hy.animate(
+        [
+          { transform: "translateY(-260px) scale(0.8, 1.3)", opacity: 0 },
+          { offset: 0.6, transform: "translateY(0) scale(1.25, 0.72)", opacity: 1 },
+          { offset: 0.8, transform: "translateY(-16px) scale(0.94, 1.08)", opacity: 1 },
+          { transform: "translateY(0) scale(1, 1)", opacity: 1 },
+        ],
+        { duration: 900, easing: "ease-out" },
+      );
+    }
+    setTimeout(() => say(LINES.about, 2200), 900);
+  };
+  if (mainEl && !mainEl.classList.contains("visible")) {
+    new MutationObserver((m, o) => {
+      if (mainEl.classList.contains("visible")) {
+        o.disconnect();
+        setTimeout(start, 1200);
+      }
+    }).observe(mainEl, { attributes: true, attributeFilter: ["class"] });
+  } else {
+    setTimeout(start, 600);
+  }
+
+  const eyesEls = Array.from(pip.querySelectorAll(".hp-eye"));
+  let pending = false;
+  let px = 0;
+  let py = 0;
+  window.addEventListener("mousemove", (e) => {
+    px = e.clientX;
+    py = e.clientY;
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      eyesEls.forEach((g) => {
+        const r = g.getBoundingClientRect();
+        const dx = px - (r.left + r.width / 2);
+        const dy = py - (r.top + r.height / 2);
+        const len = Math.hypot(dx, dy) || 1;
+        const m = Math.min(3.2, len / 40);
+        const pu = g.querySelector(".hp-pupil");
+        pu.setAttribute(
+          "transform",
+          `translate(${(dx / len) * m * dir} ${(dy / len) * m})`,
+        );
+      });
+    });
+  });
+})();
