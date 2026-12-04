@@ -1237,3 +1237,226 @@ const joinList = (a) =>
     ? a.join("")
     : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 
+function projectReply(it) {
+  const { f, p } = it;
+  let host = "";
+  try {
+    if (p.live && p.link) host = ` It's live at ${new URL(p.link).host}.`;
+    else if (p.site) host = ` The site is at ${new URL(p.site).host}.`;
+  } catch (e) {}
+  const type = p.info
+    ? "a card you can read in the folder"
+    : p.pdf
+    ? "a PDF document"
+    : p.lightbox
+      ? "an image you can open full screen"
+      : p.live
+        ? "a live project"
+        : "a showcase piece";
+  const acts = [actItem(it)];
+  if (p.live && p.link)
+    acts.push({
+      label: "Visit site",
+      fn: () => window.open(p.link, "_blank", "noopener"),
+    });
+  acts.push(
+    actFolder(Object.keys(folderData).find((k) => folderData[k] === f)),
+  );
+  return R(
+    `${pick(["Ooh, great pick!", "Nice choice! 😊", "Happy to tell you about this one!", "Good eye!"])} ${p.name} (${p.tag}) lives in the ${f.name} folder. ${p.desc}${host} It opens as ${type}.`,
+    acts,
+    ["More like this", "Projects", "Surprise me"],
+    { item: it },
+  );
+}
+
+function more() {
+  const it = ctx.last && ctx.last.item;
+  if (!it)
+    return R(
+      "Name a topic and I'll go deeper: a project, a skill, the journey or the goals.",
+      [],
+      ["Projects", "Skills", "Journey"],
+    );
+  const rel = allItems
+    .filter((x) => x !== it && (x.f === it.f || x.p.tag === it.p.tag))
+    .slice(0, 3);
+  if (!rel.length)
+    return R(
+      `${it.p.name} stands on its own. Want something else?`,
+      [],
+      BASE_CHIPS,
+    );
+  return R(
+    `If you like ${it.p.name}, you might also enjoy ${rel.map((x) => x.p.name).join(", ")}.`,
+    rel.map(actItem),
+    rel.map((x) => x.p.name),
+    { item: it },
+  );
+}
+
+const TOUR = [
+  {
+    sel: "#about",
+    title: "The intro",
+    text: "Arril's name, course and section, with the profile photo.",
+  },
+  {
+    sel: ".gallery",
+    title: "The gallery",
+    text: "Six photos, from night streets to a bamboo walk. Tap one to open it full screen.",
+  },
+  {
+    sel: "#showcase",
+    title: "Featured projects",
+    text: "Filter by tag, then open live previews or full images.",
+  },
+  {
+    sel: "#profile",
+    title: "Personal profile",
+    text: "Skills, journey, growth and projects. Hover for a preview and click to open a folder.",
+  },
+  {
+    sel: "#contactSection",
+    title: "Contact",
+    text: "Both emails with copy buttons, plus a message form. That's the end of the tour.",
+  },
+];
+function tourStep(i) {
+  const s = TOUR[i];
+  ctx.tour = i;
+  ctx.tourActive = i < TOUR.length - 1;
+  if (innerWidth > 640) goTo(s.sel);
+  const show = {
+    label: "Show me",
+    fn: () => {
+      if (innerWidth <= 640) setChat(false);
+      goTo(s.sel);
+    },
+  };
+  const last = i === TOUR.length - 1;
+  const acts = last
+    ? [
+        show,
+        { label: "Quiz me", fn: () => ask("Quiz me") },
+        { label: "Restart tour", fn: () => speak(tourStep(0)) },
+      ]
+    : [show, { label: "Next stop", fn: () => speak(tourStep(i + 1)) }];
+  return R(
+    `Stop ${i + 1} of ${TOUR.length}: ${s.title}. ${s.text}`,
+    acts,
+    last ? BASE_CHIPS : ["Next", "Stop tour"],
+  );
+}
+
+const BANK = [
+  {
+    q: "Which section is Arril in?",
+    o: ["BSIT 2A", "BSIT 3B", "BSIT 4C"],
+    a: 1,
+  },
+  {
+    q: "Which tool powers the Blooming Flower and Wispy Particles?",
+    o: ["Blender", "Unity", "TouchDesigner"],
+    a: 2,
+  },
+  {
+    q: "Which project is a focus timer with a streak counter?",
+    o: ["Pomodoro", "Bouquet Builder", "TTPD Storytelling"],
+    a: 0,
+  },
+  { q: "How many photos are in the gallery?", o: ["4", "6", "9"], a: 1 },
+  {
+    q: "Which app runs the Ubuntu virtual machine?",
+    o: ["VMware", "Oracle VM VirtualBox", "Hyper-V"],
+    a: 1,
+  },
+  {
+    q: "Which school does Arril attend?",
+    o: [
+      "Philippine Christian University – Dasmariñas",
+      "De La Salle",
+      "UP Diliman",
+    ],
+    a: 0,
+  },
+  {
+    q: "What is Arril's favorite motto?",
+    o: ["Ad astra", "Ad emendationem", "Carpe diem"],
+    a: 1,
+  },
+  {
+    q: "Which of these does Arril know?",
+    o: ["Python and Java", "Swift and Kotlin", "Go and Rust"],
+    a: 0,
+  },
+  {
+    q: "Which database does Arril work with?",
+    o: ["MongoDB", "MySQL", "Oracle"],
+    a: 1,
+  },
+  {
+    q: "Which project is a 3D motorcycle booking game?",
+    o: ["Cavite Rush", "Pomodoro", "Bouquet Builder"],
+    a: 0,
+  },
+  {
+    q: "What does Arril's motto mean?",
+    o: ["To always improve", "To seize the day", "To the stars"],
+    a: 0,
+  },
+  {
+    q: "What kind of project is COMSOC PCUD?",
+    o: ["A community website", "A 3D game", "A focus timer"],
+    a: 0,
+  },
+];
+function triviaQuestion() {
+  const t = ctx.trivia,
+    item = t.qs[t.i];
+  const opts = shuffle(item.o.map((text, n) => ({ text, ok: n === item.a })));
+  const acts = opts.map((o) => ({
+    label: o.text,
+    fn: (e) => {
+      const row = e.currentTarget.parentElement;
+      row.querySelectorAll("button").forEach((b, n) => {
+        b.disabled = true;
+        if (opts[n].ok) b.classList.add("ok");
+      });
+      if (!o.ok) e.currentTarget.classList.add("no");
+      if (o.ok) t.score++;
+      eliReact(o.ok ? "hop" : "think", 700);
+      t.msg = o.ok
+        ? pick(["Correct! 🎉", "Yes, nice one! ✨", "You got it! 👏"])
+        : pick([
+            "Not quite, but good try! 💪",
+            "Close! Now you know for next time. 😊",
+            "Oops! No worries, keep going!",
+          ]);
+      t.i++;
+      setTimeout(
+        () => speak(t.i < t.qs.length ? triviaQuestion() : triviaEnd(), false),
+        650,
+      );
+    },
+  }));
+  const lead = t.msg ? t.msg + " " : "";
+  t.msg = "";
+  return R(`${lead}Question ${t.i + 1} of ${t.qs.length}: ${item.q}`, acts, []);
+}
+function triviaEnd() {
+  const { score, qs, msg } = ctx.trivia;
+  ctx.trivia = null;
+  const verdict =
+    score === qs.length
+      ? "Perfect score! You know this portfolio better than most."
+      : score >= qs.length - 2
+        ? "Nice work, you clearly paid attention."
+        : "Good try! The tour is a great way to pick up the details.";
+  return R(
+    `${msg} You got ${score} out of ${qs.length}. ${verdict}`,
+    [{ label: "Play again", fn: () => ask("Quiz me") }],
+    ["Take a tour", "Projects", "Contact"],
+  );
+}
+
