@@ -1460,3 +1460,223 @@ function triviaEnd() {
   );
 }
 
+const INTENTS = [
+  {
+    kw: [
+      "hi",
+      "hello",
+      "hey",
+      "yo",
+      "sup",
+      "kumusta",
+      "good morning",
+      "good afternoon",
+      "good evening",
+      "hiya",
+      "hola",
+    ],
+    run: () =>
+      R(
+        pick([
+          `Hi${nm()}! 👋 So nice to see you here!`,
+          `Hello${nm()}! 😊 Welcome to Arril's portfolio.`,
+          `Hey${nm()}! Great to have you here!`,
+        ]) +
+          " I can tell you about Arril, the projects, skills and journey, take you on a tour, or quiz you. What sounds fun?",
+        [],
+        ["About Arril", "Take a tour", "Quiz me"],
+      ),
+  },
+  {
+    kw: [
+      "how are you",
+      "how r u",
+      "how are u",
+      "hows it going",
+      "how is it going",
+      "you okay",
+      "kamusta ka",
+    ],
+    run: () =>
+      R(
+        pick([
+          "I'm doing great, thanks for asking! 😊 It's always a good day when someone stops by the portfolio.",
+          "Feeling cheerful and fully charged! ⚡ How about you?",
+        ]) + " What would you like to explore?",
+        [],
+        ["About Arril", "Surprise me", "Tell me a joke"],
+      ),
+  },
+  {
+    kw: ["what s up", "whats up", "wassup", "sup"],
+    run: () =>
+      R(
+        `Just hanging out in the portfolio, waiting for a friend to chat with${nm()}! What brings you here?`,
+        [],
+        ["About Arril", "Projects", "Surprise me"],
+      ),
+  },
+  {
+    kw: ["bored", "boring", "nothing to do"],
+    run: () =>
+      R(
+        "Let's fix that! 🎉 I can quiz you, tell a joke, take you on a tour or pick a random project for you.",
+        [],
+        ["Quiz me", "Tell me a joke", "Take a tour", "Surprise me"],
+      ),
+  },
+  {
+    kw: [
+      "tired",
+      "stressed",
+      "stress",
+      "sad",
+      "overwhelmed",
+      "anxious",
+      "burnout",
+      "exhausted",
+      "pagod",
+    ],
+    run: () =>
+      R(
+        `That sounds tough${nm()}, and it's okay to feel that way. 💛 Arril's motto is "${PROFILE.motto}" (${PROFILE.mottoMeaning}), and that includes being kind to yourself. Take a breath, drink some water, and take it one small step at a time. If it feels heavy, talking to someone you trust really helps.`,
+        [],
+        ["Tell me a joke", "Fun fact", "Motto"],
+      ),
+  },
+  {
+    kw: ["good night", "goodnight", "gn", "sleep", "matulog"],
+    run: () =>
+      R(
+        `Good night${nm()}! 🌙 Rest well, and come back anytime.`,
+        [],
+        ["Take a tour", "Contact"],
+      ),
+  },
+  {
+    kw: ["lol", "haha", "hahaha", "hehe", "lmao", "funny"],
+    run: () =>
+      R(
+        pick([
+          "Glad that made you smile! 😄",
+          "Hehe, I try my best! 😄",
+          "Ha! Comedy is my side hobby. 🤖",
+        ]),
+        [],
+        ["Another joke", "Fun fact", "Quiz me"],
+      ),
+  },
+  {
+    kw: ["sorry", "my bad", "oops", "pasensya"],
+    run: () =>
+      R(
+        "No worries at all! 😊 There's no such thing as a wrong question here.",
+        [],
+        BASE_CHIPS,
+      ),
+  },
+  {
+    kw: [
+      "who made you",
+      "who created you",
+      "who built you",
+      "your creator",
+      "who programmed you",
+      "made you",
+    ],
+    run: () =>
+      R(
+        "Arril built me to be the friendly guide of this portfolio! 🤖💛 I'm made with plain JavaScript, and I get a little smarter whenever Arril teaches me something new.",
+        [],
+        ["About Arril", "Skills", "Motto"],
+      ),
+  },
+  {
+    kw: [
+      "love you",
+      "i like you",
+      "you are cute",
+      "you re cute",
+      "so cute",
+      "best bot",
+      "you re the best",
+      "you are the best",
+    ],
+    run: () =>
+      R(
+        "Aww, you're making my antenna glow! 🥰 Thank you, that's so kind.",
+        [],
+        ["Surprise me", "Take a tour"],
+      ),
+  },
+  {
+    kw: ["congrats", "congratulations", "good luck", "goodluck"],
+    run: () =>
+      R("Thank you! 🎉 Wishing you the very best too!", [], BASE_CHIPS),
+  },
+  {
+    kw: [
+      "who are you",
+      "your name",
+      "eli",
+      "what are you",
+      "are you a bot",
+      "are you real",
+      "robot",
+    ],
+    run: () =>
+      R(
+        "I'm Eli, a little robot who lives in Arril's portfolio. I only know what's on this page, but that covers the profile, skills, journey, projects and contacts. I can also give tours, run trivia and jump around the site.",
+        [],
+        ["What can you do?", "Take a tour", "Quiz me"],
+      ),
+  },
+  {
+    kw: [
+      "help",
+      "what can you do",
+      "commands",
+      "features",
+      "capabilities",
+      "options",
+    ],
+    run: () =>
+      R(
+        'Here\'s what I can do:\n• Answer questions about Arril: profile, skills, interests, highlights\n• Explain any project, skill or goal by name\n• Give a guided tour or jump to any section\n• Run a 5-question trivia about the portfolio\n• Switch theme, toggle sound, search the site\n• Share contact details, a joke or a fun fact\n• Remember your name: say "my name is ..."',
+        [],
+        ["Take a tour", "Quiz me", "Skills", "Surprise me"],
+      ),
+  },
+  {
+    kw: [
+      "skill",
+      "skills",
+      "tech",
+      "stack",
+      "tools",
+      "language",
+      "languages",
+      "technology",
+      "technologies",
+      "programming",
+      "good at",
+      "expertise",
+      "software",
+      "capable",
+      "python",
+      "java",
+      "javascript",
+      "html",
+      "css",
+      "mysql",
+      "database",
+      "databases",
+      "sql",
+    ],
+    run: () =>
+      R(
+        `Programming languages and databases: ${PROFILE.languages.join(", ")}.\n${Object.entries(
+          PROFILE.skills,
+        )
+          .map(([k, v]) => `• ${k}: ${v}`)
+          .join("\n")}`,
