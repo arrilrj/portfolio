@@ -235,3 +235,287 @@ function showLightboxArrows(show) {
   lightboxNext.classList[method]("hidden-nav");
 }
 
+function openModalGalleryLightbox(images, startIndex) {
+  lightboxMode = images.length > 1 ? "modal-gallery" : "standalone";
+  modalGalleryImages = images;
+  modalGalleryIndex = startIndex;
+  updateLightbox();
+  showLightboxArrows(images.length > 1);
+  if (modalClose) modalClose.style.visibility = "";
+  lightboxOverlay.classList.add("active");
+}
+
+function closeLightbox() {
+  lightboxOverlay.classList.remove("active");
+  if (modalClose) modalClose.style.visibility = "";
+}
+
+lightboxClose.addEventListener("click", (e) => {
+  e.stopPropagation();
+  closeLightbox();
+});
+lightboxOverlay.addEventListener("click", (e) => {
+  if (e.target === lightboxOverlay) closeLightbox();
+});
+document.addEventListener("keydown", (e) => {
+  if (!lightboxOverlay.classList.contains("active")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (lightboxMode === "gallery" || lightboxMode === "modal-gallery") {
+    if (e.key === "ArrowLeft") lightboxPrev.click();
+    if (e.key === "ArrowRight") lightboxNext.click();
+  }
+});
+lightboxPrev.addEventListener("click", () => {
+  if (lightboxMode === "gallery") {
+    currentImageIndex =
+      (currentImageIndex - 1 + galleryItems.length) % galleryItems.length;
+  } else if (lightboxMode === "modal-gallery") {
+    modalGalleryIndex =
+      (modalGalleryIndex - 1 + modalGalleryImages.length) %
+      modalGalleryImages.length;
+  }
+  updateLightbox();
+});
+lightboxNext.addEventListener("click", () => {
+  if (lightboxMode === "gallery") {
+    currentImageIndex = (currentImageIndex + 1) % galleryItems.length;
+  } else if (lightboxMode === "modal-gallery") {
+    modalGalleryIndex = (modalGalleryIndex + 1) % modalGalleryImages.length;
+  }
+  updateLightbox();
+});
+
+const folderData = {
+  skills: {
+    layout: "skills",
+    name: "Skills",
+    soon: "More skills coming soon...",
+    files: 8,
+    projects: [
+      {
+        name: "WEB DEVELOPMENT",
+        art: "web",
+        icon: "globe",
+        desc: "Front-end web apps such as Bouquet Builder, Pomodoro, TTPD Storytelling, the COMSOC PCUD site and the Cavite Rush 3D game.",
+        tag: "HTML · CSS · JavaScript",
+        info: true,
+      },
+      {
+        name: "PROGRAMMING",
+        art: "code",
+        icon: "code",
+        desc: "Python and Java alongside the web stack, used for logic building and turning ideas into working programs.",
+        tag: "Python · Java",
+        info: true,
+      },
+      {
+        name: "DATABASES",
+        art: "db",
+        icon: "database",
+        desc: "Storing, structuring and querying data with MySQL.",
+        tag: "MySQL",
+        info: true,
+      },
+      {
+        name: "INTERACTIVE MEDIA",
+        art: "media",
+        icon: "sparkles",
+        desc: "TouchDesigner pieces like Blooming Interactive Flower and Wispy Particles that react in real time.",
+        tag: "TouchDesigner",
+        info: true,
+      },
+      {
+        name: "COMPUTER VISION",
+        art: "vision",
+        icon: "hand",
+        desc: "Hand landmark detection and skeletal visualization, shown in the Finger Tracking project.",
+        tag: "Hand Tracking",
+        info: true,
+      },
+      {
+        name: "VERSION CONTROL",
+        art: "git",
+        icon: "git-branch",
+        desc: "Git and GitHub, with projects hosted on GitHub Pages and Vercel.",
+        tag: "Git · GitHub",
+        info: true,
+      },
+      {
+        name: "SYSTEMS & CLOUD",
+        art: "cloud",
+        icon: "server",
+        desc: "Ubuntu running on Oracle VM VirtualBox, plus a working grasp of cloud computing and networking.",
+        tag: "Linux · Cloud",
+        info: true,
+      },
+      {
+        name: "PROBLEM SOLVING",
+        art: "puzzle",
+        icon: "puzzle",
+        desc: "Debugging, logic building and turning ideas into working projects.",
+        tag: "Mindset",
+        info: true,
+      },
+    ],
+  },
+  journey: {
+    layout: "journey",
+    name: "Journey",
+    soon: "More chapters coming soon...",
+    files: 4,
+    projects: [
+      {
+        name: "EDUCATION",
+        art: "education",
+        icon: "graduation-cap",
+        desc: "Bachelor of Science in Information Technology, BSIT 3B, 3rd Year 1st Semester at Philippine Christian University – Dasmariñas.",
+        tag: "BSIT 3B",
+        info: true,
+      },
+      {
+        name: "WORKING STUDENT",
+        art: "work",
+        icon: "briefcase",
+        desc: "Balancing a job with full-time BSIT studies and learning to manage time well.",
+        tag: "Time Management",
+        info: true,
+      },
+      {
+        name: "BUILDING THINGS",
+        art: "build",
+        icon: "hammer",
+        desc: "Six live web projects and a growing set of interactive pieces, all built by turning ideas into something people can open and use.",
+        tag: "Projects",
+        info: true,
+      },
+      {
+        name: "LEADERSHIP",
+        art: "lead",
+        icon: "users",
+        desc: "A passion for leading teams, taking initiative and helping a group move forward.",
+        tag: "Initiative",
+        info: true,
+      },
+    ],
+  },
+  growth: {
+    layout: "growth",
+    name: "Growth",
+    soon: "More goals coming soon...",
+    files: 4,
+    projects: [
+      {
+        name: "AD EMENDATIONEM",
+        art: "infinity",
+        icon: "infinity",
+        desc: "Latin for “to always improve”, the favorite motto behind every project: build, learn, then make it better.",
+        tag: "Motto",
+        info: true,
+      },
+      {
+        name: "GOALS",
+        art: "goal",
+        icon: "target",
+        desc: "To grow as a developer and as a leader, one project at a time.",
+        tag: "Direction",
+        info: true,
+      },
+      {
+        name: "CONTINUOUS LEARNING",
+        art: "learn",
+        icon: "book-open",
+        desc: "Picking up new tools and technologies and putting them straight into practice.",
+        tag: "Habit",
+        info: true,
+      },
+      {
+        name: "HOBBIES",
+        art: "hobby",
+        icon: "heart",
+        desc: "Developing new things and learning new technologies.",
+        tag: "Interests",
+        info: true,
+      },
+    ],
+  },
+  projects: {
+    name: "Projects",
+    soon: "More projects coming soon...",
+    files: 9,
+    projects: [
+      {
+        name: "BLOOMING INTERACTIVE FLOWER",
+        desc: "TouchDesigner / generative flower that blooms through hand interaction.",
+        img: "https://drive.google.com/thumbnail?id=18jhfNMeuhyleGUlN_bqmGNjDkcHMwjZ_&sz=w1000",
+        tag: "TouchDesigner",
+        live: false,
+      },
+      {
+        name: "WISPY PARTICLES",
+        desc: "TouchDesigner / flowing particle system playing in real time.",
+        img: "https://drive.google.com/thumbnail?id=1jyeOr9mEq_lw6DMx7TcLPpmh1fn9G99h&sz=w1000",
+        tag: "TouchDesigner",
+        live: false,
+      },
+      {
+        name: "FINGER TRACKING",
+        desc: "Computer vision / hand landmark detection and skeletal visualization.",
+        img: "https://drive.google.com/thumbnail?id=1jU7oDp2Q497vkYnbfcEZG9NizZuJDR2p&sz=w1000",
+        tag: "Computer Vision",
+        live: false,
+      },
+      {
+        name: "BOUQUET BUILDER",
+        desc: "Web app / build a custom bouquet by picking flowers, wrap, ribbon and a handwritten note, then send it.",
+        img: "images/bouquet-builder.png",
+        tag: "Web App",
+        live: true,
+        link: "https://arrilrj.github.io/boquet-builder/",
+      },
+      {
+        name: "POMODORO",
+        desc: "Web app / focus timer with session tracking, streak counter, and break management.",
+        img: "https://drive.google.com/thumbnail?id=1AF634MPS43E_RIQ_67bzOJtfeOxr_1_F&sz=w1000",
+        tag: "Web App",
+        live: true,
+        link: "https://arrilrj.github.io/pomodoro/",
+      },
+      {
+        name: "TTPD STORYTELLING",
+        desc: "Web project / interactive storytelling experience with dynamic visuals and narrative flow.",
+        img: "https://drive.google.com/thumbnail?id=1CN1qSjIygaJ4k6Y_JteGwjJQPvkhR0ZC&sz=w1000",
+        tag: "Web App",
+        live: true,
+        link: "https://arrilrj.github.io/TTPD-storytelling/",
+      },
+      {
+        name: "COMSOC PCUD",
+        desc: "Web project / a community website for COMSOC PCUD with events, announcements, transparency reports and officer profiles.",
+        img: "https://drive.google.com/thumbnail?id=1WLihNYSpx7HaXYn5NKE1PMTSn6vv1BUQ&sz=w1920",
+        tag: "Web App",
+        live: true,
+        link: "https://coinnect.infinityfreeapp.com/",
+        external: true,
+      },
+      {
+        name: "CAVITE RUSH",
+        desc: "Web game / a 3D first-person motorcycle booking game set in Cavite, with pickups, drop-offs, a live map, garage upgrades and a photo mode.",
+        img: "images/cavite-rush.jpg",
+        tag: "Web App",
+        live: true,
+        link: "https://cavite-rush.vercel.app/",
+        external: true,
+      },
+      {
+        name: "CET LABORATORY INVENTORY",
+        desc: "Web system / lets CET students check available equipment, request items and track every borrowing and return in the laboratories.",
+        img: "images/cet-inventory.png",
+        tag: "Web App",
+        live: true,
+        link: "https://cet-inventory.site.je/",
+        external: true,
+      },
+    ],
+  },
+};
+
