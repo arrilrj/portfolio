@@ -2161,3 +2161,207 @@ const INTENTS = [
       "good job",
       "impressive",
       "beautiful",
+    ],
+    run: () =>
+      R(
+        pick([
+          "Thank you so much! 🥹 Arril will be thrilled to hear that.",
+          "Aww, that means a lot! 💛 Arril worked hard on this.",
+          "You're too kind! ✨ Want to tell Arril yourself?",
+        ]),
+        [goContact],
+        ["Contact", "Surprise me"],
+      ),
+  },
+  {
+    kw: ["thanks", "thank you", "thx", "salamat", "ty"],
+    run: () =>
+      R(
+        pick([
+          `You're very welcome${nm()}! 😊`,
+          "Anytime! Happy to help. 💛",
+          "My pleasure! That's what I'm here for.",
+        ]) + " Come back whenever you like.",
+        [],
+        ["Take a tour", "Contact"],
+      ),
+  },
+  {
+    kw: ["bye", "goodbye", "see you", "cya", "ingat"],
+    run: () =>
+      R(
+        `Bye${nm()}! 👋 It was lovely chatting with you. Take care, and thanks for visiting Arril's portfolio!`,
+        [],
+        ["Contact", "Take a tour"],
+      ),
+  },
+  {
+    kw: ["clear", "reset", "start over"],
+    run: () => ({
+      ...R("Fresh start! What would you like to see?", [], BASE_CHIPS),
+      clear: true,
+    }),
+  },
+  {
+    kw: [
+      "who is arril",
+      "who s arril",
+      "about arril",
+      "introduce",
+      "bio",
+      "summary",
+      "profile",
+      "carlos",
+      "arril",
+      "yourself",
+      "about you",
+    ],
+    w: 0.4,
+    run: () =>
+      R(
+        `${PROFILE.name} is a ${PROFILE.section} student (${PROFILE.year}) taking ${PROFILE.course} at ${PROFILE.school}. The work spans interactive media in TouchDesigner, computer vision, web apps and cloud and networking basics, all compiled in this portfolio. Arril is also a working student with a passion for leading, living by the motto "${PROFILE.motto}".`,
+        [],
+        ["Skills", "Motto", "Highlights", "Contact"],
+      ),
+  },
+];
+
+const WARM = [
+  "skill",
+  "interest",
+  "goal",
+  "achievement",
+  "project",
+  "journey",
+  "gallery",
+  "course",
+  "web app",
+  "motto",
+  "working student",
+  "who is arril",
+  "how many",
+  "recommend",
+];
+INTENTS.forEach((i) => {
+  if (WARM.includes(i.kw[0])) i.warm = true;
+});
+
+function fallback(q) {
+  ctx.misses++;
+  const stop = new Set([
+    "the",
+    "and",
+    "what",
+    "who",
+    "how",
+    "about",
+    "tell",
+    "can",
+    "you",
+    "are",
+    "for",
+    "this",
+    "that",
+    "with",
+    "have",
+    "does",
+    "show",
+    "arril",
+  ]);
+  const toks = q.split(" ").filter((t) => t.length > 2 && !stop.has(t));
+  const hits = allItems
+    .map((it) => ({
+      it,
+      s: toks.filter((t) =>
+        norm(`${it.p.name} ${it.p.tag} ${it.p.desc} ${it.f.name}`).includes(t),
+      ).length,
+    }))
+    .filter((x) => x.s)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, 3);
+  if (hits.length)
+    return R(
+      "Hmm, I'm not totally sure what you meant, but these might be what you're looking for:",
+      hits.map((x) => actItem(x.it)),
+      ["Projects", "Skills", "Contact"],
+    );
+  if (ctx.misses >= 2)
+    return R(
+      "Sorry, that one is beyond what I know yet. 😅 The quickest way to get a real answer is to message Arril directly, who'd be glad to help!",
+      [...contactActions().slice(0, 2), goContact],
+      BASE_CHIPS,
+    );
+  return R(
+    "Oops, that one went over my head! 😅 I know a lot about Arril's profile, skills, journey, projects and contacts. Try one of the suggestions below, or say \"help\" and I'll show you what I can do.",
+    [],
+    BASE_CHIPS,
+  );
+}
+
+function respond(raw) {
+  const q = norm(raw);
+  let m = raw.match(/\b(?:my name is|call me)\s+([a-z][a-z'-]{1,20})/i);
+  if (m) {
+    ctx.name = m[1][0].toUpperCase() + m[1].slice(1);
+    try {
+      localStorage.setItem("eliUser", ctx.name);
+    } catch (e) {}
+    return R(
+      `Nice to meet you, ${ctx.name}! 😊 I'll remember your name. What would you like to explore?`,
+      [],
+      BASE_CHIPS,
+    );
+  }
+  if (/^(what s my name|what is my name|who am i)$/.test(q))
+    return R(
+      ctx.name
+        ? `You're ${ctx.name}.`
+        : 'I don\'t know yet. Tell me with "my name is ...".',
+      [],
+      BASE_CHIPS,
+    );
+  if (
+    /^(more|tell me more|details|go on|continue|elaborate|more like this)$/.test(
+      q,
+    )
+  )
+    return more();
+  if (/^(open it|open that|show it|yes|yeah|yep|sure|ok|okay)$/.test(q)) {
+    if (ctx.last && ctx.last.item) {
+      choosePal(ctx.last.item);
+      return R(`Opening ${ctx.last.item.p.name}.`, [], BASE_CHIPS, ctx.last);
+    }
+    return R("What would you like to see?", [], BASE_CHIPS);
+  }
+  if (ctx.tourActive && /^(next|next stop)$/.test(q))
+    return tourStep(ctx.tour + 1);
+  if (/^stop( tour)?$/.test(q)) {
+    ctx.tourActive = false;
+    return R(
+      "No problem, tour stopped! Ask me anything else. 😊",
+      [],
+      BASE_CHIPS,
+    );
+  }
+  const item = findItem(q);
+  if (item) return projectReply(item);
+  let best = null,
+    top = 0;
+  for (const it of INTENTS) {
+    const s =
+      it.kw.reduce((n, w) => n + (kwHit(q, w) ? w.split(" ").length : 0), 0) *
+      (it.w || 1);
+    if (s > top) {
+      best = it;
+      top = s;
+    }
+  }
+  if (best) {
+    ctx.misses = 0;
+    const res = best.run(q, raw);
+    if (best.warm && Math.random() < 0.5) res.text += " " + pick(closers);
+    return res;
+  }
+  return fallback(q);
+}
+
