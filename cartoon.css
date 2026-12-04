@@ -96,3 +96,156 @@
   }
 }
 
+.hop {
+  position: fixed;
+  left: 0;
+  bottom: 14px;
+  z-index: 80;
+  width: 84px;
+  pointer-events: none;
+  opacity: 0;
+}
+.hop.on {
+  opacity: 1;
+}
+.hop-x {
+  position: relative;
+  width: 84px;
+  will-change: transform;
+}
+.hop-y {
+  position: relative;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.hop-spin {
+  transform-origin: 50% 58%;
+}
+.hop-face {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hop-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: hopBreathe 3.2s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+.hp-svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 0 rgba(42, 31, 53, 0.12));
+}
+.hp-foot,
+.hp-arm,
+.hp-eye {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hop.air .hp-foot {
+  transform: translateY(-7px) scale(0.85, 0.8);
+}
+.hop.air .hp-arm-l {
+  transform: translateY(-8px) rotate(25deg);
+}
+.hop.air .hp-arm-r {
+  transform: translateY(-8px) rotate(-25deg);
+}
+.hop.air .hp-mouth {
+  d: path("M33 57q7 11 14 0z");
+  fill: #1a1322;
+}
+.hp-ear,
+.hp-prop {
+  transform-box: fill-box;
+}
+.hp-ear {
+  transform-origin: 50% 100%;
+  animation: hopEar 5s ease-in-out infinite;
+}
+.hp-ear-r {
+  animation-delay: 1.4s;
+}
+.hp-tail {
+  transform-origin: 66px 66px;
+  animation: hopTail 1.8s ease-in-out infinite;
+}
+.hop.air .hp-tail {
+  animation-duration: 0.45s;
+}
+.hp-prop {
+  display: none;
+  transform-origin: 50% 100%;
+}
+.hop[data-prop="about"] .hp-prop-about,
+.hop[data-prop="gallery"] .hp-prop-gallery,
+.hop[data-prop="showcase"] .hp-prop-showcase,
+.hop[data-prop="profile"] .hp-prop-profile,
+.hop[data-prop="contactSection"] .hp-prop-contactSection {
+  display: block;
+  animation: propPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+.hp-flash {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.hop.flash .hp-flash {
+  animation: propFlash 0.5s ease-out;
+}
+.hp-eye {
+  animation: hopBlink 4.2s ease-in-out infinite;
+}
+.hop-shadow {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -6px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(42, 31, 53, 0.35);
+  transform-origin: 50% 50%;
+}
+.hop-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  padding: 7px 12px;
+  border-radius: 14px;
+  border: 2px solid #2a1f35;
+  background: #fff;
+  color: #2a1f35;
+  font:
+    700 12px/1 "Space Mono",
+    monospace;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.4);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.2s ease,
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hop-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 9px;
+  height: 9px;
+  background: #fff;
+  border-right: 2px solid #2a1f35;
+  border-bottom: 2px solid #2a1f35;
+  transform: translate(-50%, -5px) rotate(45deg);
+}
+.hop-bubble.on {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
