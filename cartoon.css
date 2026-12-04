@@ -249,3 +249,126 @@
   transform: translateX(-50%) scale(1);
 }
 
+@keyframes hopBreathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.03, 0.97);
+  }
+}
+.hop-spark,
+.hop-puff {
+  position: fixed;
+  z-index: 79;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: var(--c);
+}
+.hop-spark {
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  animation: sparkFall var(--ms) ease-out forwards;
+}
+.hop-puff {
+  border-radius: 50%;
+  border: 3px solid #2a1f35;
+  animation: puffOut var(--ms) ease-out forwards;
+}
+
+@keyframes sparkFall {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.1) rotate(180deg);
+  }
+}
+@keyframes puffOut {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(2.4);
+  }
+}
+@keyframes hopEar {
+  0%,
+  88%,
+  100% {
+    transform: rotate(0deg);
+  }
+  92% {
+    transform: rotate(-9deg) scaleY(0.92);
+  }
+  96% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes hopTail {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(11deg);
+  }
+}
+@keyframes propPop {
+  0% {
+    transform: scale(0) rotate(-25deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+@keyframes propFlash {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+@keyframes hopBlink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@media (max-width: 720px) {
+  .hop,
+  .hop-x {
+    width: 62px;
+  }
+  .hop-bubble {
+    font-size: 10px;
+    padding: 6px 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hop-btn,
+  .hp-eye,
+  .hp-ear,
+  .hp-tail,
+  .hp-prop,
+  .reveal.visible .section-title,
+  .reveal.visible .gallery-title,
+  .gallery-item.reveal.visible,
+  .folder-item.reveal.visible,
+  .hero-label-dot {
+    animation: none;
+  }
+}
