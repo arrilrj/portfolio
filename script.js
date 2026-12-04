@@ -2365,3 +2365,281 @@ function respond(raw) {
   return fallback(q);
 }
 
+let chatHistory = [];
+try {
+  chatHistory = JSON.parse(sessionStorage.getItem("eliChat") || "[]");
+} catch (e) {
+  chatHistory = [];
+}
+function persistChat() {
+  try {
+    sessionStorage.setItem("eliChat", JSON.stringify(chatHistory.slice(-60)));
+  } catch (e) {}
+}
+function say(text, who, actions = [], save = true) {
+  const m = document.createElement("div");
+  m.className = `msg ${who}`;
+  const body = document.createElement("div");
+  body.className = "msg-body";
+  const p = document.createElement("p");
+  p.textContent = text;
+  body.append(p);
+  if (actions.length) {
+    const row = document.createElement("div");
+    row.className = "msg-actions";
+    actions.forEach((a) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = a.label;
+      b.addEventListener("click", (e) => a.fn(e));
+      row.append(b);
+    });
+    body.append(row);
+  }
+  if (who === "bot") {
+    const av = document.createElement("span");
+    av.className = "msg-eli";
+    av.innerHTML = ELI;
+    m.append(av);
+  }
+  m.append(body);
+  chatLog.append(m);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  if (save && text) {
+    chatHistory.push({ t: text, w: who });
+    persistChat();
+  }
+  return m;
+}
+function setChips(list) {
+  chatChips.innerHTML = "";
+  [...new Set(list && list.length ? list : BASE_CHIPS)]
+    .slice(0, 6)
+    .forEach((c) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = c;
+      b.addEventListener("click", () => ask(c));
+      chatChips.append(b);
+    });
+  chatChips.scrollLeft = 0;
+}
+function speak(res, react = true) {
+  say(res.text, "bot", res.actions);
+  setChips(res.chips);
+  if (res.last !== undefined) ctx.last = res.last;
+  if (react) eliReact("hop");
+}
+function ask(text) {
+  const raw = text.trim();
+  if (!raw) return;
+  say(raw, "user");
+  eliReact("think", 900);
+  const typing = say("", "bot");
+  typing.classList.add("typing");
+  typing.querySelector("p").innerHTML =
+    '<span class="dots"><i></i><i></i><i></i></span>';
+  const res = respond(raw);
+  setTimeout(
+    () => {
+      typing.remove();
+      if (res.clear) {
+        chatLog.replaceChildren();
+        chatHistory = [];
+        persistChat();
+      }
+      speak(res);
+    },
+    Math.min(1100, 450 + res.text.length * 5),
+  );
+}
+setChips(BASE_CHIPS);
+function setChat(open, focus = true) {
+  chat.classList.toggle("open", open);
+  chatBtn.setAttribute("aria-expanded", open);
+  eliBubble.hidden = true;
+  if (open) {
+    if (!chatLog.children.length) {
+      const hr = new Date().getHours();
+      const greet =
+        hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+      say(
+        `${greet}${ctx.name ? ", " + ctx.name : ""}! 👋 I'm Eli, Arril's little robot friend. I'm so happy you stopped by! Ask me about Arril, the projects, skills or journey, or try a tour or a quick quiz.`,
+        "bot",
+      );
+    }
+    eliReact("hop");
+    chatLog.scrollTop = chatLog.scrollHeight;
+    if (focus) setTimeout(() => chatInput.focus(), 200);
+  }
+  try {
+    sessionStorage.setItem("eliOpen", open ? "1" : "0");
+  } catch (e) {}
+}
+chatBtn.addEventListener("click", () =>
+  setChat(!chat.classList.contains("open")),
+);
+$("#chatClose").addEventListener("click", () => setChat(false));
+$("#chatForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  ask(chatInput.value);
+  chatInput.value = "";
+});
+chatHistory.forEach((m) => say(m.t, m.w, [], false));
+let wasOpen = false;
+try {
+  wasOpen = sessionStorage.getItem("eliOpen") === "1";
+} catch (e) {}
+if (chatHistory.length && wasOpen) setChat(true, false);
+let nudged = chatHistory.length > 0;
+try {
+  nudged = nudged || sessionStorage.getItem("eliNudge") === "1";
+} catch (e) {}
+if (!nudged) {
+  setTimeout(() => {
+    if (chat.classList.contains("open")) return;
+    eliBubble.hidden = false;
+    eliReact("hop");
+    try {
+      sessionStorage.setItem("eliNudge", "1");
+    } catch (e) {}
+    setTimeout(() => (eliBubble.hidden = true), 7000);
+  }, 5000);
+}
+
+lucide.createIcons();
+
+/* ─────────────────────────────────────────────────────────────
+   Name FX — "task tracker" hop effect for the hero name.
+   A box hops letter to letter, the letter inside turns into a
+   dashed outline, a status pill pops up, and dashed arrows trail
+   behind. Purely decorative: it never changes the real text.
+   To remove it: delete this file's <script> tag in index.html.
+   ───────────────────────────────────────────────────────────── */
+(function () {
+  "use strict";
+
+  var h1 = document.querySelector(".hero-name");
+  if (!h1) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var HOP_MS = 120; // box travel time per hop while chasing the mouse (fast)
+  var CALM_MS = 340; // box travel time per hop when it runs by itself (gentle)
+  var MAX_ARCS = 14;
+  var live = [];
+  var uid = 0;
+
+  /* ── pill labels: all taken from this portfolio ── */
+  var DOT = '<circle cx="5" cy="5" r="3.3" fill="currentColor"/>';
+  function tag(label, dark) { return { key: dark ? "dark" : "light", label: label, icon: DOT }; }
+  var STATES = [
+    tag("Hi, I'm Arril"), // always the first one
+    tag("BSIT 3B"),
+    tag("Ad emendationem", true),
+    tag("Cloud Computing"),
+    tag("Working Student"),
+    tag("TouchDesigner"),
+    tag("Computer Vision"),
+    tag("Web Projects"),
+    tag("Cavite Rush · Live"),
+    tag("Ubuntu · VirtualBox"),
+    tag("MySQL"),
+    tag("Git & GitHub", true),
+    tag("Python & Java"),
+    tag("Leadership")
+  ];
+
+  var HAND =
+    '<svg viewBox="0 0 24 24" width="22" height="22" fill="var(--bg)" stroke="var(--text)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">' +
+    '<path d="M9 11V5.2a1.7 1.7 0 0 1 3.4 0V10"/>' +
+    '<path d="M12.4 10V4.2a1.7 1.7 0 0 1 3.4 0V10.5"/>' +
+    '<path d="M15.8 10.5V6a1.6 1.6 0 0 1 3.2 0v7.2c0 4-2.4 7.3-6.4 7.3h-1.2c-2.2 0-3.6-1-4.9-2.7L4 14.6a1.6 1.6 0 0 1 2.5-2L9 15"/>' +
+    "</svg>";
+
+  /* ── overlay DOM (lives beside the .line spans, so their overflow:hidden can't clip it) ── */
+  var fx = document.createElement("span");
+  fx.className = "hn-fx";
+  fx.setAttribute("aria-hidden", "true");
+  fx.innerHTML =
+    '<svg class="hn-trail" xmlns="' + SVGNS + '"><defs>' +
+    '<marker id="hnArrow" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto">' +
+    '<path d="M1.6 1.6 8.4 5 1.6 8.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+    '<g class="hn-masks"></g></defs><g class="hn-arcs"></g></svg>' +
+    '<span class="hn-box"><svg class="hn-glyph" xmlns="' + SVGNS + '"><text></text></svg></span>' +
+    '<span class="hn-pill"><span class="hn-pill-in"><svg class="hn-ico" viewBox="0 0 10 10" width="10" height="10"></svg><span class="hn-lab"></span></span></span>' +
+    '<span class="hn-hand">' + HAND + "</span>";
+  h1.appendChild(fx);
+
+  var trail = fx.querySelector(".hn-trail");
+  var masks = fx.querySelector(".hn-masks");
+  var arcs = fx.querySelector(".hn-arcs");
+  var box = fx.querySelector(".hn-box");
+  var glyph = fx.querySelector(".hn-glyph");
+  var glyphText = glyph.querySelector("text");
+  var pill = fx.querySelector(".hn-pill");
+  var ico = fx.querySelector(".hn-ico");
+  var lab = fx.querySelector(".hn-lab");
+  var hand = fx.querySelector(".hn-hand");
+  var ctx = document.createElement("canvas").getContext("2d");
+
+  /* ── letters of the name (skips spaces and punctuation) ── */
+  function collect() {
+    var out = [];
+    var walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        return fx.contains(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var n;
+    while ((n = walker.nextNode())) {
+      var t = n.nodeValue;
+      for (var i = 0; i < t.length; i++) {
+        if (/[A-Za-z0-9\u00C0-\u024F]/.test(t[i])) out.push({ node: n, i: i, ch: t[i] });
+      }
+    }
+    return out;
+  }
+
+  /* ── geometry of one letter, relative to the h1 ── */
+  function geom(L) {
+    var r = document.createRange();
+    r.setStart(L.node, L.i);
+    r.setEnd(L.node, L.i + 1);
+    var rc = r.getBoundingClientRect();
+    var hb = h1.getBoundingClientRect();
+    var el = L.node.parentNode;
+    var cs = getComputedStyle(el);
+    var fs = parseFloat(cs.fontSize);
+    ctx.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    var m = ctx.measureText(L.ch);
+    var asc = m.fontBoundingBoxAscent != null ? m.fontBoundingBoxAscent : fs * 0.95;
+    var ox = rc.left - hb.left;
+    var base = rc.top - hb.top + asc;
+    var pad = Math.max(5, fs * 0.075);
+    var gl = ox - m.actualBoundingBoxLeft;
+    var gr = ox + m.actualBoundingBoxRight;
+    var gt = base - m.actualBoundingBoxAscent;
+    var gb = base + m.actualBoundingBoxDescent;
+    var w = Math.max(gr - gl + pad * 2, fs * 0.42);
+    var cx = (gl + gr) / 2;
+    return {
+      x: cx - w / 2,
+      y: gt - pad,
+      w: w,
+      h: gb - gt + pad * 2,
+      ox: ox,
+      base: base,
+      ch: L.ch,
+      r: Math.max(6, fs * 0.12),
+      font: { family: cs.fontFamily, size: cs.fontSize, weight: cs.fontWeight, style: cs.fontStyle }
+    };
+  }
+
+  function instant(fn) {
+    fx.classList.add("hn-instant");
+    fn();
+    void fx.offsetWidth;
+    fx.classList.remove("hn-instant");
+  }
+
