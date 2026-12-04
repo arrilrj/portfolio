@@ -2643,3 +2643,242 @@ lucide.createIcons();
     fx.classList.remove("hn-instant");
   }
 
+  function place(g) {
+    box.style.width = g.w + "px";
+    box.style.height = g.h + "px";
+    box.style.borderRadius = g.r + "px";
+    box.style.transform = "translate(" + g.x + "px," + g.y + "px)";
+    glyph.setAttribute("width", g.w);
+    glyph.setAttribute("height", g.h);
+    glyphText.textContent = g.ch;
+    glyphText.setAttribute("x", g.ox - g.x - 2); // 2px = box border
+    glyphText.setAttribute("y", g.base - g.y - 2);
+    glyphText.style.fontFamily = g.font.family;
+    glyphText.style.fontSize = g.font.size;
+    glyphText.style.fontWeight = g.font.weight;
+    glyphText.style.fontStyle = g.font.style;
+    hand.style.transform = "translate(" + (g.x + g.w - 7) + "px," + (g.y + g.h - 9) + "px)";
+  }
+
+  /* ── dashed arrow arcing from one stop to the next ── */
+  function arc(a, b, calm) {
+    var x1 = a.x + a.w / 2, y1 = a.y - 3;
+    var x2 = b.x + b.w / 2, y2 = b.y - 5;
+    var dist = Math.hypot(x2 - x1, y2 - y1);
+    var lift = Math.min(56, Math.max(16, dist * 0.42));
+    var d = "M" + x1 + " " + y1 + " Q" + (x1 + x2) / 2 + " " + (Math.min(y1, y2) - lift) + " " + x2 + " " + y2;
+    var id = "hnm" + uid++;
+    var hb = h1.getBoundingClientRect();
+
+    var mask = document.createElementNS(SVGNS, "mask");
+    mask.setAttribute("id", id);
+    mask.setAttribute("maskUnits", "userSpaceOnUse");
+    mask.setAttribute("x", -200);
+    mask.setAttribute("y", -200);
+    mask.setAttribute("width", hb.width + 400);
+    mask.setAttribute("height", hb.height + 400);
+    var reveal = document.createElementNS(SVGNS, "path");
+    reveal.setAttribute("d", d);
+    reveal.setAttribute("class", "hn-draw" + (calm ? " calm" : ""));
+    mask.appendChild(reveal);
+    masks.appendChild(mask);
+
+    var p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", d);
+    p.setAttribute("class", "hn-arc" + (calm ? " calm" : ""));
+    p.setAttribute("marker-end", "url(#hnArrow)");
+    p.setAttribute("mask", "url(#" + id + ")");
+    arcs.appendChild(p);
+
+    var len = reveal.getTotalLength();
+    reveal.style.strokeDasharray = len + " " + len;
+    reveal.style.strokeDashoffset = len;
+    void reveal.getBoundingClientRect();
+    reveal.classList.add("go");
+
+    var item = { p: p, mask: mask };
+    live.push(item);
+    function drop() {
+      if (p.parentNode) p.parentNode.removeChild(p);
+      if (mask.parentNode) mask.parentNode.removeChild(mask);
+    }
+    setTimeout(drop, calm ? 4200 : 1900);
+    if (live.length > MAX_ARCS) {
+      var old = live.shift();
+      if (old.p.parentNode) old.p.parentNode.removeChild(old.p);
+      if (old.mask.parentNode) old.mask.parentNode.removeChild(old.mask);
+    }
+  }
+
+  /* ── status pill ── */
+  var lastState = null;
+  function showPill(g, st) {
+    lastState = st;
+    lab.textContent = typeof st.label === "function" ? st.label() : st.label;
+    ico.innerHTML = st.icon;
+    pill.className = "hn-pill is-" + st.key;
+    var pw = pill.offsetWidth, ph = pill.offsetHeight;
+    var maxLeft = h1.offsetWidth - pw + 6;
+    var left = Math.min(maxLeft, Math.max(-6, g.x + g.w / 2 - pw / 2));
+    pill.style.transform = "translate(" + left + "px," + (g.y - ph - 8) + "px)";
+    void pill.offsetWidth;
+    pill.classList.add("show");
+  }
+  function hidePill() {
+    pill.classList.remove("show");
+  }
+
+  /* ── helpers ── */
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  var queue = [];
+  function nextState() {
+    if (!queue.length) queue = shuffle(STATES.slice(1));
+    return queue.pop();
+  }
+
+  var onScreen = true;
+  function canRun() { return onScreen && !document.hidden; }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (e) {
+      onScreen = e[0].isIntersecting;
+    }, { threshold: 0.15 }).observe(h1);
+  }
+
+  /* ── state ── */
+  var hero = h1.closest(".hero") || h1;
+  var letters = [];
+  var boxes = [];
+  var idx = 0;
+  var prev = null;
+  var ready = false;
+  var inHero = false;
+  var target = -1;
+  var lastMove = 0;
+  var lastHop = 0;
+  var autoNext = 0;
+  var hopsLeft = 3;
+  var pillTimer = 0;
+
+  function refresh() {
+    boxes = letters.map(geom);
+    trail.style.width = h1.offsetWidth + "px";
+  }
+
+  function hop(i, fast) {
+    fx.style.setProperty("--hn-dur", (fast ? HOP_MS : CALM_MS) + "ms");
+    fx.classList.toggle("hn-calm", !fast);
+    var g = geom(letters[i]);
+    boxes[i] = g;
+    place(g);
+    if (prev && i !== idx) arc(prev, g, !fast);
+    prev = g;
+    idx = i;
+    lastHop = performance.now();
+    hidePill();
+    clearTimeout(pillTimer);
+    pillTimer = setTimeout(function () { showPill(prev, nextState()); }, 170);
+  }
+
+  /* ── mouse / touch: chase the letter nearest the pointer ── */
+  function onPointer(e) {
+    var hr = hero.getBoundingClientRect();
+    inHero = e.clientX >= hr.left && e.clientX <= hr.right && e.clientY >= hr.top && e.clientY <= hr.bottom;
+    if (!inHero || !boxes.length) return;
+    var hb = h1.getBoundingClientRect();
+    var px = e.clientX - hb.left, py = e.clientY - hb.top;
+    var best = -1, bd = Infinity;
+    for (var i = 0; i < boxes.length; i++) {
+      var b = boxes[i];
+      var dx = Math.max(b.x - px, 0, px - (b.x + b.w));
+      var dy = Math.max(b.y - py, 0, py - (b.y + b.h));
+      var d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = i; }
+    }
+    target = best;
+    lastMove = performance.now();
+  }
+  document.addEventListener("pointermove", onPointer, { passive: true });
+  document.addEventListener("pointerdown", onPointer, { passive: true });
+  document.documentElement.addEventListener("pointerleave", function () { inHero = false; });
+
+  /* ── the loop: never stops. Mouse in control when active, otherwise it runs itself ── */
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!ready || !canRun()) return;
+    var pointerActive = inHero && now - lastMove < 1400;
+    if (pointerActive) {
+      if (target >= 0 && target !== idx && now - lastHop >= 55) hop(target, true);
+      autoNext = now + 1200;
+    } else if (now >= autoNext) {
+      var r = Math.random();
+      var ni = idx + (r < 0.12 ? 2 : 1);
+      if (ni >= letters.length) ni = 0; // wrap around, no fade, no pause
+      if (ni < 0) ni = 0;
+      hop(ni, false);
+      hopsLeft--;
+      if (hopsLeft > 0) {
+        autoNext = now + 520;
+      } else {
+        hopsLeft = 1 + Math.floor(Math.random() * 3);
+        autoNext = now + 1900;
+      }
+    }
+  }
+
+  function init() {
+    letters = collect();
+    if (!letters.length) { fx.parentNode.removeChild(fx); return; }
+    refresh();
+    idx = 0;
+    prev = boxes[0];
+    instant(function () { place(prev); });
+    fx.classList.add("on");
+    autoNext = performance.now() + 1500;
+    pillTimer = setTimeout(function () { showPill(prev, STATES[0]); }, 500); // starts "Done"
+    ready = true;
+    requestAnimationFrame(frame);
+  }
+
+  /* keep the box glued to its letter when the layout changes */
+  var rz;
+  window.addEventListener("resize", function () {
+    clearTimeout(rz);
+    rz = setTimeout(function () {
+      if (!ready) return;
+      refresh();
+      prev = boxes[idx];
+      instant(function () {
+        place(prev);
+        if (pill.classList.contains("show") && lastState) showPill(prev, lastState);
+      });
+    }, 150);
+  });
+
+  /* ── start once the page loader is gone and fonts are in ── */
+  function start() {
+    var go = function () {
+      (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
+        setTimeout(function () {
+          try { init(); } catch (e) { if (fx.parentNode) fx.parentNode.removeChild(fx); }
+        }, 400);
+      });
+    };
+    var ov = document.getElementById("loaderOverlay");
+    if (!ov || ov.classList.contains("gone") || ov.classList.contains("exit")) return go();
+    var mo = new MutationObserver(function () {
+      if (ov.classList.contains("exit") || ov.classList.contains("gone")) {
+        mo.disconnect();
+        setTimeout(go, 900);
+      }
+    });
+    mo.observe(ov, { attributes: true, attributeFilter: ["class"] });
+  }
+  start();
+})();
