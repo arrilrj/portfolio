@@ -6,3 +6,6 @@ My personal portfolio website.
 - Responsive layout
 - Project gallery with modals
 - Command palette and chat assistant
+
+## Built With
+HTML, CSS and JavaScript.
