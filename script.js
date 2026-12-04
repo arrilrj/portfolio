@@ -1921,3 +1921,243 @@ const INTENTS = [
       });
       return R(
         `Web projects you can open online:\n${lines.join("\n")}`,
+        items.slice(0, 4).map(actItem),
+        ["Skills", "Projects", "Contact"],
+      );
+    },
+  },
+  {
+    kw: [
+      "project",
+      "projects",
+      "build",
+      "built",
+      "made",
+      "work",
+      "works",
+      "apps",
+      "app",
+      "web",
+      "touchdesigner",
+      "interactive",
+      "computer vision",
+    ],
+    run: (q) => {
+      const tag = /touchdesigner|interactive|vision/.test(q)
+        ? ["TouchDesigner", "Computer Vision"]
+        : /\bweb/.test(q)
+          ? ["Web App"]
+          : null;
+      const items = folderData.projects.projects.filter(
+        (p) => !tag || tag.includes(p.tag),
+      );
+      return R(
+        `${tag ? "Matching" : "The Projects folder has"} ${items.length} ${tag ? "projects" : "files"}: ${items.map((p) => p.name).join(", ")}.`,
+        [actFolder("projects")],
+        ["Web projects", "TouchDesigner", "Recommend one"],
+      );
+    },
+  },
+  {
+    kw: ["journey", "my story", "background", "timeline", "experience"],
+    run: () =>
+      R(
+        "Arril is a BSIT 3B student at PCU-D and a working student who balances a job with full-time classes. Along the way came six live web projects, TouchDesigner pieces and a growing set of IT skills, all with a passion for leading.",
+        [actFolder("journey"), actFolder("growth")],
+        ["Skills", "Goals", "Projects"],
+      ),
+  },
+  {
+    kw: [
+      "gallery",
+      "photo",
+      "photos",
+      "picture",
+      "pictures",
+      "pic",
+      "pics",
+      "image",
+      "images",
+    ],
+    run: () =>
+      R(
+        `The gallery has ${galleryItems.length} photos: ${galleryItems.map((g) => g.querySelector("img").alt).join(", ")}. Tap one to open it full screen, then swipe or use the arrows.`,
+        [{ label: "Go to gallery", fn: () => goTo(".gallery") }],
+        ["Interests", "Projects"],
+      ),
+  },
+  {
+    kw: [
+      "course",
+      "school",
+      "pcu",
+      "bsit",
+      "section",
+      "year",
+      "semester",
+      "university",
+      "study",
+      "studying",
+      "college",
+      "education",
+      "student",
+    ],
+    run: () =>
+      R(
+        `${PROFILE.short} is in ${PROFILE.section} (${PROFILE.year}), taking ${PROFILE.course} at ${PROFILE.school}.`,
+        [],
+        ["Skills", "Projects", "Contact"],
+      ),
+  },
+  {
+    kw: [
+      "contact",
+      "email",
+      "emails",
+      "mail",
+      "reach",
+      "hire",
+      "hiring",
+      "collab",
+      "collaborate",
+      "message",
+      "get in touch",
+      "gmail",
+      "inbox",
+    ],
+    run: () =>
+      R(
+        `${PROFILE.short} would love to hear from you! 💌 You can reach them at ${PROFILE.emails.pcu} (PCU mail) or ${PROFILE.emails.personal} (personal). There's also a message form at the bottom of the page.`,
+        [...contactActions(), goContact],
+        ["Projects", "Skills"],
+      ),
+  },
+  {
+    kw: ["dark", "light", "theme", "invert", "mode"],
+    run: () =>
+      R(
+        "Use the Invert button in the top bar (or press T) for dark mode, and the palette button to pick a color theme: Rose, Ocean, Mint, Sunset or Lavender. Your choices are remembered.",
+        [{ label: "Switch theme", fn: () => $("#invertBtn").click() }],
+        ["Shortcuts", "Sound"],
+      ),
+  },
+  {
+    kw: ["sound", "mute", "unmute", "audio", "volume", "sfx"],
+    run: () => {
+      $("#soundToggle").click();
+      return R(
+        `Sound is now ${isMuted ? "off" : "on"}. Say it again to flip it back.`,
+        [],
+        ["Theme", "Shortcuts"],
+      );
+    },
+  },
+  {
+    kw: ["search", "find", "look for", "lookup"],
+    run: (q, raw) => {
+      const m = raw.match(/(?:search|find|look for|lookup)\s+(?:for\s+)?(.+)/i);
+      const term = m ? m[1].trim() : "";
+      const open = () => {
+        openPalette();
+        if (term) {
+          palInput.value = term;
+          renderPalette();
+        }
+      };
+      return R(
+        term
+          ? `Searching the portfolio for "${term}".`
+          : "Press Ctrl+K (or /) to search every file in the portfolio.",
+        [{ label: "Open search", fn: open }],
+        ["Shortcuts", "Projects"],
+      );
+    },
+  },
+  {
+    kw: [
+      "shortcut",
+      "shortcuts",
+      "keyboard",
+      "keys",
+      "hotkey",
+      "hotkeys",
+      "how to use",
+    ],
+    run: () =>
+      R(
+        "Shortcuts:\n• Ctrl+K or /: search everything\n• T: switch theme\n• Esc: close any panel\n• Arrow keys or swipe: move through images",
+        [{ label: "Open search", fn: openPalette }],
+        ["Theme", "Take a tour"],
+      ),
+  },
+  {
+    kw: [
+      "how many",
+      "count",
+      "stats",
+      "statistics",
+      "numbers",
+      "total",
+      "overview",
+    ],
+    run: () =>
+      R(
+        `At a glance: ${totalFiles()} cards across ${Object.keys(folderData).length} folders (Skills ${folderData.skills.files}, Journey ${folderData.journey.files}, Growth ${folderData.growth.files}, Projects ${folderData.projects.files}), ${galleryItems.length} gallery photos, and ${liveItems().length} live web projects.`,
+        [{ label: "Open folders", fn: () => goTo("#profile") }],
+        ["Highlights", "Projects"],
+      ),
+  },
+  {
+    kw: [
+      "what time",
+      "time is it",
+      "current time",
+      "today s date",
+      "date today",
+      "what date",
+    ],
+    run: () =>
+      R(
+        `Right now it's ${new Date().toLocaleString([], { weekday: "long", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}.`,
+        [],
+        ["Take a tour", "Fun fact"],
+      ),
+  },
+  {
+    kw: [
+      "how old",
+      "birthday",
+      "age",
+      "address",
+      "phone",
+      "contact number",
+      "where do you live",
+      "where does arril live",
+      "single",
+      "boyfriend",
+      "girlfriend",
+      "relationship",
+      "instagram",
+      "facebook",
+      "tiktok",
+      "twitter",
+    ],
+    run: () =>
+      R(
+        "That's personal info Arril hasn't put on this page, so I can't share it. For anything beyond the portfolio, send a message.",
+        [goContact],
+        ["Contact", "About Arril"],
+      ),
+  },
+  {
+    kw: [
+      "cool",
+      "nice",
+      "awesome",
+      "great",
+      "amazing",
+      "love it",
+      "wow",
+      "good job",
+      "impressive",
+      "beautiful",
