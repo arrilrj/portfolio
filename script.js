@@ -1680,3 +1680,244 @@ const INTENTS = [
         )
           .map(([k, v]) => `• ${k}: ${v}`)
           .join("\n")}`,
+        [actFolder("projects")],
+        ["Web projects", "TouchDesigner", "Journey", "Highlights"],
+      ),
+  },
+  {
+    kw: [
+      "interest",
+      "interests",
+      "hobby",
+      "hobbies",
+      "passion",
+      "free time",
+      "enjoy",
+      "favorite",
+      "favourite",
+      "like to do",
+      "likes",
+    ],
+    run: () =>
+      R(
+        `Arril enjoys ${joinList(PROFILE.hobbies)}, and has a passion for leading. The gallery also has snapshots like Night street, Bamboo walk and Picnic Time.`,
+        [{ label: "Go to gallery", fn: () => goTo(".gallery") }],
+        ["Motto", "Skills", "Projects"],
+      ),
+  },
+  {
+    kw: [
+      "goal",
+      "goals",
+      "future",
+      "career",
+      "dream",
+      "dreams",
+      "plan",
+      "plans",
+      "aspire",
+      "ambition",
+      "improve",
+      "improvement",
+    ],
+    run: () =>
+      R(
+        `Arril's aims: ${joinList(PROFILE.goals)}.`,
+        [actFolder("growth"), goContact],
+        ["Motto", "Skills", "Contact"],
+      ),
+  },
+  {
+    kw: [
+      "motto",
+      "quote",
+      "ad emendationem",
+      "latin",
+      "saying",
+      "mantra",
+      "emendationem",
+    ],
+    run: () =>
+      R(
+        `Arril's favorite motto is "${PROFILE.motto}", Latin for "${PROFILE.mottoMeaning}". It reflects the habit behind every project here: build, learn, then make it better.`,
+        [actFolder("growth")],
+        ["Goals", "Skills", "Projects"],
+      ),
+  },
+  {
+    kw: [
+      "working student",
+      "leadership",
+      "leader",
+      "leading",
+      "lead",
+      "strengths",
+      "strength",
+      "personality",
+      "traits",
+      "trait",
+      "soft skills",
+      "job",
+    ],
+    run: () =>
+      R(
+        "Arril is a working student who balances a job with full-time BSIT studies. A passion for leading and a love of developing new things and learning new skills drive the work in this portfolio.",
+        [],
+        ["Motto", "Skills", "Highlights"],
+      ),
+  },
+  {
+    kw: [
+      "achievement",
+      "achievements",
+      "highlight",
+      "highlights",
+      "proud",
+      "best",
+      "accomplishment",
+      "accomplishments",
+    ],
+    run: () =>
+      R(
+        `Highlights:\n• ${liveItems().length} live web projects, including COMSOC PCUD\n• Cavite Rush, a 3D first-person motorcycle booking game\n• TouchDesigner pieces driven by real-time hand tracking${PROFILE.achievements.length ? "\n• " + PROFILE.achievements.join("\n• ") : ""}`,
+        [actFolder("projects")],
+        ["Web projects", "Skills", "Journey"],
+      ),
+  },
+  {
+    kw: ["fun fact", "facts", "did you know", "random fact"],
+    run: () => {
+      const all = [...PROFILE.funFacts, ...facts];
+      return R(
+        all[factI++ % all.length],
+        [],
+        ["Another fact", "Tell me a joke", "Quiz me"],
+      );
+    },
+  },
+  {
+    kw: ["fact"],
+    run: () => {
+      const all = [...PROFILE.funFacts, ...facts];
+      return R(
+        all[factI++ % all.length],
+        [],
+        ["Another fact", "Tell me a joke", "Quiz me"],
+      );
+    },
+  },
+  {
+    kw: ["joke", "funny", "laugh", "pun"],
+    run: () =>
+      R(
+        jokes[jokeI++ % jokes.length],
+        [],
+        ["Another joke", "Fun fact", "Quiz me"],
+      ),
+  },
+  {
+    kw: ["quiz me", "trivia", "game", "play", "test me", "challenge", "ask me"],
+    run: () => {
+      ctx.trivia = { qs: shuffle(BANK).slice(0, 5), i: 0, score: 0 };
+      return triviaQuestion();
+    },
+  },
+  {
+    kw: [
+      "tour",
+      "guide me",
+      "walk me",
+      "walkthrough",
+      "show me around",
+      "start tour",
+    ],
+    run: () => tourStep(0),
+  },
+  {
+    kw: [
+      "go to",
+      "take me",
+      "scroll",
+      "jump",
+      "navigate",
+      "bring me",
+      "show me the",
+    ],
+    run: (q) => {
+      const key = Object.keys(SECTIONS).find((k) => kwHit(q, k));
+      if (!key)
+        return R(
+          "Where to? I can jump to the intro, gallery, projects, folders or contact.",
+          [],
+          ["Go to projects", "Go to gallery", "Go to contact"],
+        );
+      const [sel, label] = SECTIONS[key];
+      if (innerWidth <= 640) setChat(false);
+      goTo(sel);
+      return R(
+        `Taking you to ${label}.`,
+        [],
+        ["Go to projects", "Go to gallery", "Go to contact"],
+      );
+    },
+  },
+  {
+    kw: [
+      "recommend",
+      "suggest",
+      "where should i start",
+      "best project",
+      "top project",
+      "must see",
+      "worth seeing",
+    ],
+    run: () => {
+      const picks = [
+        "BLOOMING INTERACTIVE FLOWER",
+        "POMODORO",
+        "COMSOC PCUD",
+      ].map((n) => allItems.find((x) => x.p.name === n));
+      return R(
+        "Short on time? Start with Blooming Interactive Flower (TouchDesigner plus hand interaction), Pomodoro (a live app you can try right now) and COMSOC PCUD (a full community website).",
+        picks.map(actItem),
+        ["Take a tour", "Surprise me"],
+      );
+    },
+  },
+  {
+    kw: ["surprise", "random", "anything", "pick for me"],
+    run: () => {
+      const m = allItems[Math.floor(Math.random() * allItems.length)];
+      return R(
+        `Here's a random pick: ${m.p.name} (${m.f.name}).`,
+        [actItem(m)],
+        ["Surprise me", "Projects"],
+        { item: m },
+      );
+    },
+  },
+  {
+    kw: [
+      "web app",
+      "web apps",
+      "website",
+      "websites",
+      "live",
+      "demo",
+      "demos",
+      "deployed",
+      "online",
+      "link",
+      "links",
+    ],
+    run: () => {
+      const items = allItems.filter(({ p }) => p.live);
+      const lines = items.map(({ p }) => {
+        let h = "";
+        try {
+          h = new URL(p.link || p.site).host;
+        } catch (e) {}
+        return `• ${p.name}: ${h}`;
+      });
+      return R(
+        `Web projects you can open online:\n${lines.join("\n")}`,
