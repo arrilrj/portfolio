@@ -4117,3 +4117,377 @@ kbd {
   fill: #2a1f35;
 }
 .ca-art .fy,
+.folder-art .fy {
+  fill: #ffd98a;
+}
+.ca-art .fb,
+.folder-art .fb {
+  fill: #a9d6f5;
+}
+.ca-art .fg,
+.folder-art .fg {
+  fill: #b5e3c4;
+}
+.ca-art .sk-p,
+.folder-art .sk-p {
+  stroke: var(--pink);
+}
+.ca-art .sk-m,
+.folder-art .sk-m {
+  stroke: var(--pink-mid);
+}
+.ca-art .sk-w,
+.folder-art .sk-w {
+  stroke: #fff;
+}
+.ca-art .sk-g,
+.folder-art .sk-g {
+  stroke: #8fcfa6;
+}
+.ca-art .sk-y,
+.folder-art .sk-y {
+  stroke: #f2b84b;
+}
+.ca-art .u1 > *,
+.folder-art .u1 > * {
+  fill: var(--text);
+  stroke: var(--text);
+  stroke-width: 4.8;
+  stroke-linejoin: round;
+}
+.ca-art [class*="ca-"],
+.folder-art [class*="ca-"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-delay: var(--d, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.ca-float {
+  animation: ca-float 3.4s alternate;
+}
+.ca-bob {
+  animation: ca-bob 2.4s alternate;
+}
+.ca-blink {
+  animation: ca-blink 1.1s steps(1);
+}
+.ca-eyes {
+  animation: ca-eyes 4s;
+}
+.ca-pulse {
+  animation: ca-pulse 1.8s alternate;
+}
+.ca-spin {
+  animation: ca-spin 16s linear;
+}
+.ca-bloom {
+  animation: ca-bloom 2.8s alternate;
+}
+.ca-type {
+  stroke-dasharray: var(--l);
+  animation: ca-type 4.4s;
+}
+.ca-rise {
+  animation: ca-rise 3s ease-out;
+}
+.ca-drop {
+  animation: ca-drop 2s ease-in;
+}
+.ca-scan {
+  animation: ca-scan 2.4s linear alternate;
+}
+.ca-flow {
+  stroke-dasharray: 4 4;
+  animation: ca-flow 1s linear;
+}
+.ca-travel {
+  offset-rotate: 0deg;
+  animation: ca-travel 5s linear;
+}
+.ca-toss {
+  animation: ca-toss 3.6s;
+}
+.ca-steam {
+  animation: ca-steam 2.4s ease-out;
+}
+.ca-pop {
+  animation: ca-pop 4.5s;
+}
+.ca-hit {
+  animation: ca-hit 2.6s;
+}
+.ca-wave {
+  transform-origin: left center;
+  animation: ca-wave 0.9s alternate;
+}
+.ca-slide {
+  animation: ca-slide 4s;
+}
+.ca-ring {
+  animation: ca-ring 2.4s ease-out;
+}
+.ca-thud {
+  animation: ca-thud 3.6s;
+}
+.ca-flip {
+  animation: ca-flip 3.2s;
+}
+.ca-beat {
+  animation: ca-beat 1.2s;
+}
+@keyframes ca-float {
+  to {
+    transform: translateY(-4px);
+  }
+}
+@keyframes ca-bob {
+  to {
+    transform: translateY(-3px);
+  }
+}
+@keyframes ca-blink {
+  50% {
+    opacity: 0.1;
+  }
+}
+@keyframes ca-eyes {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes ca-pulse {
+  to {
+    transform: scale(1.3);
+    opacity: 0.75;
+  }
+}
+@keyframes ca-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ca-bloom {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+@keyframes ca-type {
+  0% {
+    stroke-dashoffset: var(--l);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  35%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes ca-rise {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x, 0), -34px);
+    opacity: 0;
+  }
+}
+@keyframes ca-drop {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@keyframes ca-scan {
+  to {
+    transform: translateY(54px);
+  }
+}
+@keyframes ca-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+@keyframes ca-travel {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes ca-toss {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  72% {
+    transform: translateY(-16px) rotate(-14deg);
+  }
+  88% {
+    transform: translateY(1px) rotate(2deg);
+  }
+}
+@keyframes ca-steam {
+  0% {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+@keyframes ca-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  12%,
+  80% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes ca-hit {
+  0%,
+  60%,
+  100% {
+    transform: rotate(20deg);
+  }
+  22%,
+  30% {
+    transform: rotate(-32deg);
+  }
+}
+@keyframes ca-wave {
+  from {
+    transform: skewY(-7deg);
+  }
+  to {
+    transform: skewY(7deg);
+  }
+}
+@keyframes ca-slide {
+  0%,
+  10% {
+    transform: translateX(26px);
+  }
+  40%,
+  78% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(26px);
+  }
+}
+@keyframes ca-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+@keyframes ca-thud {
+  0% {
+    transform: translate(20px, -20px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  20% {
+    transform: translate(0, 0);
+  }
+  24% {
+    transform: translate(2px, -2px);
+  }
+  28%,
+  88% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+}
+@keyframes ca-flip {
+  0%,
+  30% {
+    transform: scaleX(1);
+  }
+  60%,
+  100% {
+    transform: scaleX(-1);
+  }
+}
+@keyframes ca-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.1);
+  }
+  55% {
+    transform: scale(1.02);
+  }
+}
+@media (max-width: 768px) {
+  .folder-art {
+    width: 96px;
+  }
+}
+@media (max-width: 640px) {
+  .layout-journey .modal-info-card {
+    grid-template-columns: 1fr;
+  }
+  .layout-journey .modal-info-art {
+    grid-row: auto;
+    margin-bottom: 8px;
+  }
+  .layout-journey .modal-info-tag,
+  .layout-journey .modal-info-name,
+  .layout-journey .modal-info-desc {
+    grid-column: 1;
+  }
+}
