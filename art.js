@@ -132,3 +132,81 @@ ${spark(26, 30, 0.9, 0.3)}${spark(136, 60, 0.8, 0.8)}`),
 <circle cx="40" cy="42" r="2.6" class="fy ca-rise" style="--x:-6px;--d:.2s"/><circle cx="124" cy="36" r="2.6" class="fp ca-rise" style="--x:6px;--d:1s"/>
 ${spark(28, 62, 0.9, 0.2)}${spark(132, 66, 0.9, 0.7)}`),
 
+  work: svg(`${blob()}
+<circle cx="136" cy="24" r="13" class="o fw"/><path d="M136 16v8" class="o nf sp"/>
+<path d="M136 24h6" class="o nf sp sk-m ca-spin" style="transform-box:view-box;transform-origin:136px 24px"/>
+<g class="ca-float">
+<rect x="40" y="26" width="62" height="42" rx="5" class="o fw"/>
+<rect x="45" y="31" width="52" height="32" rx="3" class="fd"/>
+<g class="ca-eyes"><ellipse cx="62" cy="44" rx="3" ry="4" class="fp"/><ellipse cx="80" cy="44" rx="3" ry="4" class="fp"/></g>
+<path d="M66 53q5 4 10 0" class="o nf sk-p sp"/>
+<rect x="32" y="68" width="78" height="8" rx="4" class="o fp"/>
+</g>
+<rect x="118" y="54" width="20" height="22" rx="5" class="o fm"/><path d="M138 59h3a5 5 0 0 1 0 11h-3" class="o nf"/><path d="M118 62h20" class="o nf sk-p sp"/>
+<path d="M124 48q-3-4 0-8" class="o nf sk-m sp ca-steam"/><path d="M132 48q-3-4 0-8" class="o nf sk-m sp ca-steam" style="--d:.8s"/>
+${spark(24, 62, 0.9, 0.4)}`),
+
+  build: svg(`${blob()}
+<g class="ca-pop" style="--d:0s"><rect x="40" y="66" width="34" height="24" rx="4" class="o fp"/>${face(57, 78, 0.7)}</g>
+<g class="ca-pop" style="--d:.5s"><rect x="78" y="66" width="34" height="24" rx="4" class="o fm"/></g>
+<g class="ca-pop" style="--d:1s"><rect x="59" y="42" width="34" height="24" rx="4" class="o fy"/>${face(76, 54, 0.7)}</g>
+<g class="ca-hit" style="transform-box:view-box;transform-origin:122px 86px">
+<rect x="119" y="38" width="6" height="48" rx="3" class="o fw"/>
+<rect x="108" y="30" width="28" height="13" rx="3.5" class="o fm"/>
+</g>
+${spark(104, 46, 1, 0.2)}${spark(30, 50, 0.8, 0.7)}`),
+
+  lead: svg(`${blob()}
+<path d="M18 90L72 32L126 90Z" class="o fp"/>
+<path d="M60 45L72 32L84 45L78 42L72 48L66 42Z" class="o fw sp"/>
+<path d="M72 32V10" class="o nf"/>
+<path d="M72 10q8-5 16 0t16 0v11q-8 5-16 0t-16 0z" class="o fm ca-wave"/>
+<g class="ca-bob" style="--d:0s"><circle cx="44" cy="84" r="7" class="o fw"/>${face(44, 84, 0.6)}</g>
+<g class="ca-bob" style="--d:.3s"><circle cx="80" cy="78" r="10" class="o fy"/>${face(80, 78, 0.9)}</g>
+<g class="ca-bob" style="--d:.6s"><circle cx="116" cy="84" r="7" class="o fb"/>${face(116, 84, 0.6)}</g>
+${spark(80, 56, 0.9, 0.2)}${spark(138, 40, 0.9, 0.6)}${spark(26, 42, 0.8, 1)}`),
+
+  infinity: svg(`${blob()}
+<path d="${LOOP_PATH}" class="o nf" stroke-width="12"/>
+<path d="${LOOP_PATH}" class="nf sk-p" stroke-width="7" stroke-linecap="round"/>
+<path d="${LOOP_PATH}" class="nf sk-w ca-flow" stroke-width="2" style="stroke-dasharray:5 28"/>
+<circle r="5.5" cx="0" cy="0" class="o fy ca-travel" style="offset-path:path('${LOOP_PATH}')"/>
+${spark(80, 18, 1, 0)}${spark(34, 80, 0.8, 0.5)}${spark(128, 80, 0.8, 1)}`),
+
+  goal: svg(`${blob(70, 54, 40)}
+<circle cx="70" cy="54" r="36" class="sk-m nf ca-ring" stroke-width="2"/>
+<circle cx="70" cy="54" r="36" class="o fw"/><circle cx="70" cy="54" r="26" class="o fp"/><circle cx="70" cy="54" r="16" class="o fw"/><circle cx="70" cy="54" r="7" class="o fm"/>
+<g class="ca-thud">
+<path d="M72 52L118 14" class="o nf" stroke-width="3"/>
+<path d="M112 20l6-9 6 2-3 8z" class="o fp sp"/>
+<path d="M118 14l6-9 6 2-3 8z" class="o fm sp"/>
+</g>
+${spark(130, 70, 1, 0.2)}${spark(24, 22, 0.9, 0.7)}`),
+
+  learn: svg(`${blob()}
+<g transform="translate(0 8)">
+<path d="M80 30C66 22 46 22 32 28V80c14-6 34-6 48 2z" class="o fw"/>
+<path d="M80 30C94 22 114 22 128 28V80c-14-6-34-6-48 2z" class="o fw"/>
+<path d="M42 40c8-2 16-1 28 3M42 50c8-2 16-1 28 3M42 60c8-2 16-1 28 3" class="o nf sk-m sp"/>
+<g class="ca-flip" style="transform-box:view-box;transform-origin:80px 50px"><path d="M80 30C94 22 114 22 128 28V80c-14-6-34-6-48 2z" class="o fp"/></g>
+</g>
+<g class="ca-bob"><circle cx="80" cy="16" r="8" class="o fy"/><path d="M80 5V2M70 10l-3-2M90 10l3-2" class="o nf sk-y sp"/></g>
+<circle cx="40" cy="30" r="2.6" class="fm ca-rise" style="--x:-6px;--d:0s"/><circle cx="120" cy="30" r="2.6" class="fy ca-rise" style="--x:6px;--d:1.2s"/>
+${spark(28, 62, 0.9, 0.4)}${spark(134, 62, 0.9, 0.9)}`),
+
+  hobby: svg(`${blob()}
+<g class="ca-beat">
+<path d="M80 88C38 64 38 28 62 28c9 0 15 5 18 12 3-7 9-12 18-12 24 0 24 36-18 60z" class="o fm"/>
+${face(80, 54, 1.1)}
+</g>
+<g class="ca-rise" style="--x:-10px;--d:0s"><circle cx="30" cy="72" r="4.5" class="fd"/><path d="M34 72V54l9 3" class="o nf"/></g>
+<g class="ca-rise" style="--x:10px;--d:1.1s"><circle cx="124" cy="68" r="4.5" class="fd"/><path d="M128 68V50l9 3" class="o nf"/></g>
+${spark(132, 24, 1, 0.3)}${spark(26, 32, 0.9, 0.8)}`),
+};
+
+const FOLDER_ART = {
+  skills: "web",
+  journey: "education",
+  growth: "goal",
+  projects: "build",
+};
