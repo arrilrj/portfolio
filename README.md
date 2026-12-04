@@ -1,3 +1,8 @@
 # Portfolio
 
 My personal portfolio website.
+
+## Features
+- Responsive layout
+- Project gallery with modals
+- Command palette and chat assistant
