@@ -519,3 +519,226 @@ const folderData = {
   },
 };
 
+const modalOverlay = $("#modalOverlay");
+const modalBody = $("#modalBody");
+
+$$(".folder-item").forEach((item) => {
+  const folderKey = item.dataset.folder;
+  const data = folderData[folderKey];
+
+  const folderArt = document.createElement("div");
+  folderArt.className = "folder-art";
+  folderArt.innerHTML = CARD_ART[FOLDER_ART[folderKey]];
+  item.querySelector(".folder-right").prepend(folderArt);
+
+  item.addEventListener("mouseenter", () => {
+    const fileWord = data.files === 1 ? "file" : "files";
+    $("#previewName").textContent = data.name;
+    $("#previewFiles").textContent = `${data.files} ${fileWord} compiled`;
+    $("#previewPanel").classList.add("active");
+  });
+  item.addEventListener("mouseleave", () =>
+    $("#previewPanel").classList.remove("active"),
+  );
+
+  item.addEventListener("click", () => {
+    let html = `<div class="modal-header"><div><div class="modal-folder-name">${data.name}</div><div class="modal-meta">Folder 0${Object.keys(folderData).indexOf(folderKey) + 1} — BSIT 3B</div></div></div>`;
+
+    if (data.projects.length > 0) {
+      const singleClass =
+        data.projects.length === 1 ? " modal-projects-single" : "";
+      html += `<div class="modal-projects${singleClass}${data.layout ? " layout-" + data.layout : ""}">`;
+      let lightboxCounter = -1;
+      data.projects.forEach((p, pi) => {
+        if (p.info) {
+          html += `<div class="modal-info-card" data-step="${String(pi + 1).padStart(2, "0")}"><div class="modal-info-art ca-art">${CARD_ART[p.art] || ""}<div class="modal-info-icon"><i data-lucide="${p.icon}"></i></div></div><div class="modal-info-tag">${p.tag}</div><div class="modal-info-name">${p.name}</div><div class="modal-info-desc">${p.desc}</div></div>`;
+          return;
+        }
+        const isClickable = p.live || p.pdf || p.lightbox;
+        const liveBadge = p.live
+          ? '<div class="modal-project-live"><span class="live-dot"></span>Live</div>'
+          : "";
+        const pdfBadge = p.pdf
+          ? '<div class="modal-project-pdf-badge"><i data-lucide="file-text"></i> PDF</div>'
+          : "";
+        const arrow = isClickable
+          ? '<div class="modal-project-arrow"><i data-lucide="arrow-up-right"></i></div>'
+          : "";
+        let link, target;
+        if (p.lightbox) {
+          lightboxCounter++;
+          link = "#";
+          target = `data-lightbox-index="${lightboxCounter}"`;
+        } else if (p.live || p.pdf) {
+          link = p.link;
+          target = `target="_blank" rel="noopener noreferrer" data-preview="${p.name}"`;
+        } else {
+          link = "#";
+          target = 'onclick="return false;" style="cursor: default;"';
+        }
+        let visualHtml;
+        if (!p.img) {
+          visualHtml = `<div class="modal-project-pdf-placeholder"><div class="modal-project-pdf-icon"><i data-lucide="globe"></i></div><div class="modal-project-pdf-label">Live Website</div></div>`;
+        } else if (p.pdf && !p.img) {
+          visualHtml = `<div class="modal-project-pdf-placeholder"><div class="modal-project-pdf-icon"><i data-lucide="file-text"></i></div><div class="modal-project-pdf-label">PDF Document</div></div>`;
+        } else {
+          visualHtml = `<img src="${p.img}" class="modal-project-img" alt="${p.name}" loading="lazy" onerror="this.closest('.modal-project').classList.add('img-fail')">`;
+        }
+        html += `<a href="${link}" class="modal-project" ${target} data-hover data-sound="click">${visualHtml}<div class="modal-project-overlay"><div class="modal-project-tag">${p.tag}</div><div class="modal-project-name">${p.name}</div><div class="modal-project-desc">${p.desc}</div></div>${arrow}${liveBadge}${pdfBadge}</a>`;
+      });
+      html += `</div><div class="modal-soon"><div class="modal-soon-dot"></div><div class="modal-soon-text">${data.soon}</div></div>`;
+    } else {
+      html += `<div class="modal-empty"><div class="modal-status-box"><div class="modal-status-dot"></div><div class="modal-status-text">No files uploaded yet. Content will be added as the semester progresses.</div></div><div class="modal-slots"><div class="modal-slot">+</div><div class="modal-slot">+</div><div class="modal-slot">+</div></div><div class="modal-hint">This folder is currently empty. Check back later for updates regarding ${data.name}.</div></div>`;
+    }
+
+    modalBody.innerHTML = html;
+    modalOverlay.classList.add("active");
+    lucide.createIcons();
+
+    const lightboxProjects = data.projects
+      .filter((p) => p.lightbox)
+      .map((p) => ({ img: p.img, name: p.name, site: p.site }));
+    modalBody.querySelectorAll("[data-lightbox-index]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const idx = parseInt(el.dataset.lightboxIndex, 10);
+        openModalGalleryLightbox(lightboxProjects, idx);
+      });
+    });
+  });
+});
+
+modalClose.addEventListener("click", () =>
+  modalOverlay.classList.remove("active"),
+);
+modalOverlay.addEventListener("click", (e) => {
+  if (e.target === modalOverlay) modalOverlay.classList.remove("active");
+});
+
+const scrambleChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+$$("[data-scramble]").forEach((el) => {
+  const originalText = el.textContent;
+  let interval = null;
+  el.addEventListener("mouseenter", () => {
+    let iteration = 0;
+    clearInterval(interval);
+    interval = setInterval(() => {
+      el.textContent = originalText
+        .split("")
+        .map((letter, idx) => {
+          if (idx < iteration) return originalText[idx];
+          if (letter === " ") return " ";
+          return scrambleChars[
+            Math.floor(Math.random() * scrambleChars.length)
+          ];
+        })
+        .join("");
+      if (iteration >= originalText.length) clearInterval(interval);
+      iteration += 1 / 3;
+    }, 40);
+  });
+});
+
+const revealObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) entry.target.classList.add("visible");
+    });
+  },
+  { threshold: 0.1 },
+);
+$$(".reveal").forEach((el) => revealObserver.observe(el));
+
+const toast = $("#toast");
+$$(".contact-copy-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+      btn.classList.add("copied");
+      toast.textContent = `Copied: ${btn.dataset.copy}`;
+      toast.classList.add("show");
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        toast.classList.remove("show");
+      }, 2000);
+    });
+  });
+});
+
+const heroDecorCircle = $(".hero-decor-circle");
+const heroDecorRect = $(".hero-decor-rect");
+$("#about").addEventListener("mousemove", (e) => {
+  const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+  const x = (e.clientX - left) / width - 0.5;
+  const y = (e.clientY - top) / height - 0.5;
+  heroDecorCircle.style.transform = `translate(${x * 30}px,${y * 30}px)`;
+  heroDecorRect.style.transform = `translate(${x * -20}px,${y * -20}px)`;
+});
+
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const THEMES = {
+  rose: ["#f8f4f6", "#221a2b"],
+  ocean: ["#f3f7fa", "#14212c"],
+  mint: ["#f3f8f4", "#15241b"],
+  sunset: ["#fbf5ef", "#2a1e17"],
+  lavender: ["#f6f4fb", "#1e1a33"],
+};
+let currentPalette = "rose";
+function applyTheme(dark) {
+  document.body.classList.toggle("inverted", dark);
+  if (themeMeta) themeMeta.content = THEMES[currentPalette][dark ? 1 : 0];
+}
+function applyPalette(name) {
+  if (!THEMES[name]) name = "rose";
+  currentPalette = name;
+  Object.keys(THEMES).forEach((k) =>
+    document.body.classList.toggle("theme-" + k, k === name),
+  );
+  $$(".theme-swatch").forEach((b) =>
+    b.classList.toggle("active", b.dataset.theme === name),
+  );
+  applyTheme(document.body.classList.contains("inverted"));
+}
+let savedTheme = null,
+  savedPalette = null;
+try {
+  savedTheme = localStorage.getItem("theme");
+  savedPalette = localStorage.getItem("palette");
+} catch (e) {}
+document.body.classList.toggle(
+  "inverted",
+  savedTheme
+    ? savedTheme === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches,
+);
+applyPalette(savedPalette);
+$("#invertBtn").addEventListener("click", () => {
+  const dark = !document.body.classList.contains("inverted");
+  applyTheme(dark);
+  try {
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  } catch (e) {}
+});
+const themeBtn = $("#themeBtn"),
+  themeMenu = $("#themeMenu");
+function setThemeMenu(open) {
+  themeMenu.classList.toggle("open", open);
+  themeBtn.setAttribute("aria-expanded", open);
+}
+themeBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  setThemeMenu(!themeMenu.classList.contains("open"));
+});
+themeMenu.addEventListener("click", (e) => {
+  const sw = e.target.closest(".theme-swatch");
+  if (!sw) return;
+  applyPalette(sw.dataset.theme);
+  try {
+    localStorage.setItem("palette", sw.dataset.theme);
+  } catch (e) {}
+  setThemeMenu(false);
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#themePicker")) setThemeMenu(false);
+});
+
