@@ -59,3 +59,112 @@
       <div class="floating-shape floating-shape-3"></div>
       <div class="floating-shape floating-shape-4"></div>
 
+      <nav id="mainNav">
+        <div class="nav-left">
+          <a href="#" class="nav-name">A.R. Carlos</a>
+        </div>
+        <div class="nav-center">
+          <a href="#about" class="nav-link active" data-hover data-sound="hover"
+            >ABOUT</a
+          >
+          <a href="#showcase" class="nav-link" data-hover data-sound="hover"
+            >PROJECTS</a
+          >
+          <a href="#profile" class="nav-link" data-hover data-sound="hover"
+            >PROFILE</a
+          >
+          <a
+            href="#contactSection"
+            class="nav-link"
+            data-hover
+            data-sound="hover"
+            >CONTACT</a
+          >
+        </div>
+        <div class="nav-right">
+          <span class="nav-clock" id="clock">--:--:--</span>
+          <button
+            class="invert-btn"
+            id="invertBtn"
+            data-hover
+            data-sound="click"
+          >
+            Invert
+          </button>
+          <div class="theme-picker" id="themePicker">
+            <button
+              class="theme-btn"
+              id="themeBtn"
+              aria-label="Choose color theme"
+              aria-expanded="false"
+              aria-haspopup="true"
+              data-hover
+              title="Color theme"
+            >
+              <i data-lucide="palette"></i>
+            </button>
+            <div class="theme-menu" id="themeMenu" role="menu">
+              <button
+                class="theme-swatch"
+                data-theme="rose"
+                role="menuitem"
+                aria-label="Rose"
+                title="Rose"
+              ></button>
+              <button
+                class="theme-swatch"
+                data-theme="ocean"
+                role="menuitem"
+                aria-label="Ocean"
+                title="Ocean"
+              ></button>
+              <button
+                class="theme-swatch"
+                data-theme="mint"
+                role="menuitem"
+                aria-label="Mint"
+                title="Mint"
+              ></button>
+              <button
+                class="theme-swatch"
+                data-theme="sunset"
+                role="menuitem"
+                aria-label="Sunset"
+                title="Sunset"
+              ></button>
+              <button
+                class="theme-swatch"
+                data-theme="lavender"
+                role="menuitem"
+                aria-label="Lavender"
+                title="Lavender"
+              ></button>
+            </div>
+          </div>
+          <button
+            class="sound-toggle"
+            id="soundToggle"
+            data-hover
+            title="Toggle sound"
+          >
+            <i data-lucide="volume-2" class="icon-unmuted"></i>
+            <i data-lucide="volume-x" class="icon-muted"></i>
+          </button>
+          <button
+            class="menu-btn"
+            id="menuBtn"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="mobileMenu"
+          >
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </nav>
+      <div class="mobile-menu" id="mobileMenu">
+        <a href="#about">About</a>
+        <a href="#showcase">Projects</a>
+        <a href="#profile">Profile</a>
+        <a href="#contactSection">Contact</a>
+      </div>
+
