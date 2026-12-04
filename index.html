@@ -647,3 +647,85 @@
         </div>
       </div>
 
+      <div
+        class="palette"
+        id="palette"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search portfolio"
+      >
+        <div class="pal-box">
+          <div class="pal-field">
+            <i data-lucide="search"></i
+            ><input
+              id="palInput"
+              type="text"
+              placeholder="Search skills, journey, projects…"
+              autocomplete="off"
+              aria-label="Search"
+            /><kbd>Esc</kbd>
+          </div>
+          <ul class="pal-list" id="palList" role="listbox"></ul>
+        </div>
+      </div>
+
+      <button
+        class="chat-btn"
+        id="chatBtn"
+        aria-label="Chat with Eli"
+        aria-expanded="false"
+        data-hover
+      >
+        <span class="eli-wrap" data-eli></span>
+      </button>
+      <div class="eli-bubble" id="eliBubble" hidden>
+        Hi, I'm Eli! 👋 Ask me anything about Arril or this portfolio.
+      </div>
+      <section class="chat" id="chat" aria-label="Chat with Eli">
+        <header class="chat-head">
+          <span class="chat-avatar" data-eli></span>
+          <div>
+            <strong>Eli</strong
+            ><span class="chat-status"><i></i>Online · happy to help</span>
+          </div>
+          <button id="chatClose" aria-label="Close chat">
+            <i data-lucide="x"></i>
+          </button>
+        </header>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <div class="chat-chips" id="chatChips"></div>
+        <form class="chat-form" id="chatForm">
+          <input
+            id="chatInput"
+            placeholder="Ask about Arril, projects, skills…"
+            autocomplete="off"
+            aria-label="Message"
+          /><button type="submit" aria-label="Send">
+            <i data-lucide="send"></i>
+          </button>
+        </form>
+      </section>
+
+      <button class="back-to-top" id="backToTop" data-hover data-sound="click">
+        <i data-lucide="arrow-up"></i>
+      </button>
+
+      <footer>
+        <div class="footer-col">
+          © 2026 Arril Ricajane O. Carlos<br />
+          Philippine Christian University - Dasmarinas
+        </div>
+        <div class="footer-col right">
+          Crafted with care<br />
+          BSIT 3B — Portfolio Compilation
+        </div>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="art.js"></script>
+    <script src="script.js"></script>
+    <script src="cartoon.js"></script>
+  </body>
+</html>
