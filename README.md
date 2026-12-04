@@ -9,3 +9,6 @@ My personal portfolio website.
 
 ## Built With
 HTML, CSS and JavaScript.
+
+## Author
+Arril Ricajane O. Carlos
