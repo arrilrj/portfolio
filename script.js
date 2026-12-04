@@ -930,3 +930,310 @@ document.addEventListener("keydown", (e) => {
     $("#invertBtn").click();
 });
 
+const palInput = $("#palInput"),
+  palList = $("#palList");
+const palItems = Object.entries(folderData).flatMap(([k, f]) =>
+  f.projects.map((p) => ({ k, f, p })),
+);
+let palMatches = [],
+  palIndex = 0;
+function renderPalette() {
+  const q = palInput.value.trim().toLowerCase();
+  palMatches = palItems.filter(
+    ({ f, p }) =>
+      !q || `${p.name} ${p.tag} ${p.desc} ${f.name}`.toLowerCase().includes(q),
+  );
+  palIndex = 0;
+  palList.innerHTML = palMatches.length
+    ? palMatches
+        .map(
+          ({ f, p }, i) =>
+            `<li role="option" data-i="${i}" class="${i ? "" : "sel"}"><span class="pal-name">${p.name}</span><span class="pal-meta">${f.name} · ${p.tag}</span></li>`,
+        )
+        .join("")
+    : '<li class="pal-empty">No matches. Try “skills”, “goals” or “web”.</li>';
+}
+function markPal(i) {
+  const els = $$("li[data-i]", palList);
+  if (!els.length) return;
+  palIndex = (i + els.length) % els.length;
+  els.forEach((el, n) => el.classList.toggle("sel", n === palIndex));
+  els[palIndex].scrollIntoView({ block: "nearest" });
+}
+function openPalette() {
+  palette.classList.add("active");
+  palInput.value = "";
+  renderPalette();
+  setTimeout(() => palInput.focus(), 50);
+}
+function closePalette() {
+  palette.classList.remove("active");
+}
+function choosePal(m) {
+  if (!m) return;
+  closePalette();
+  const { k, p } = m;
+  if (p.lightbox) {
+    const list = folderData[k].projects.filter((x) => x.lightbox);
+    openModalGalleryLightbox(
+      list.map((x) => ({ img: x.img, name: x.name, site: x.site })),
+      list.indexOf(p),
+    );
+  } else if (p.link) openPreview(p.name);
+  else $(`.folder-item[data-folder="${k}"]`).click();
+}
+palInput.addEventListener("input", renderPalette);
+palInput.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    markPal(palIndex + 1);
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    markPal(palIndex - 1);
+  } else if (e.key === "Enter") choosePal(palMatches[palIndex]);
+});
+palList.addEventListener("click", (e) => {
+  const li = e.target.closest("li[data-i]");
+  if (li) choosePal(palMatches[+li.dataset.i]);
+});
+palette.addEventListener("click", (e) => {
+  if (e.target === palette) closePalette();
+});
+document.addEventListener("keydown", (e) => {
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    openPalette();
+  } else if (e.key === "/" && !typing) {
+    e.preventDefault();
+    openPalette();
+  }
+});
+
+const chat = $("#chat"),
+  chatBtn = $("#chatBtn"),
+  chatLog = $("#chatLog"),
+  chatInput = $("#chatInput"),
+  chatChips = $("#chatChips"),
+  eliBubble = $("#eliBubble");
+
+const ELI = `<svg class="eli-svg" viewBox="0 0 64 64" aria-hidden="true">
+<line x1="32" y1="10" x2="32" y2="17" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
+<circle class="eli-bulb" cx="32" cy="7.5" r="3.8" fill="#ff9fbd" stroke="var(--text)" stroke-width="2.4"/>
+<rect x="4.5" y="26" width="7" height="11" rx="3.5" fill="#c88ea8" stroke="var(--text)" stroke-width="2.4"/>
+<rect x="52.5" y="26" width="7" height="11" rx="3.5" fill="#c88ea8" stroke="var(--text)" stroke-width="2.4"/>
+<rect x="18" y="46" width="28" height="14" rx="7" fill="#fff" stroke="var(--text)" stroke-width="3"/>
+<circle cx="32" cy="53" r="2.8" fill="#f4739b"/>
+<ellipse cx="13.5" cy="53.5" rx="4.5" ry="3.3" fill="#fff" stroke="var(--text)" stroke-width="2.4"/>
+<ellipse class="eli-arm eli-arm-r" cx="50.5" cy="53.5" rx="4.5" ry="3.3" fill="#fff" stroke="var(--text)" stroke-width="2.4"/>
+<rect x="9.5" y="16" width="45" height="31" rx="13" fill="#fff" stroke="var(--text)" stroke-width="3"/>
+<rect x="14.5" y="21" width="35" height="21" rx="9" fill="#2a1f35"/>
+<g class="eli-eyes"><ellipse class="eli-eye" cx="25" cy="31" rx="3.3" ry="4.2" fill="#ffd1e1"/><ellipse class="eli-eye" cx="39" cy="31" rx="3.3" ry="4.2" fill="#ffd1e1"/><circle cx="26" cy="29.6" r="1.2" fill="#fff"/><circle cx="40" cy="29.6" r="1.2" fill="#fff"/></g>
+<path d="M28.5 36.5q3.5 3.4 7 0" fill="none" stroke="#ffd1e1" stroke-width="1.8" stroke-linecap="round"/>
+<circle cx="19.5" cy="36.5" r="2.2" fill="#ff9fbd" opacity=".75"/>
+<circle cx="44.5" cy="36.5" r="2.2" fill="#ff9fbd" opacity=".75"/>
+</svg>`;
+$$("[data-eli]").forEach((el) => (el.innerHTML = ELI));
+function eliReact(mood, ms = 800) {
+  const targets = [chatBtn, $(".chat-avatar")];
+  targets.forEach((t) => t.classList.add(mood));
+  setTimeout(() => targets.forEach((t) => t.classList.remove(mood)), ms);
+}
+
+const PROFILE = {
+  name: "Arril Ricajane O. Carlos",
+  short: "Arril",
+  course: "Bachelor of Science in Information Technology",
+  section: "BSIT 3B",
+  year: "3rd Year, 1st Semester",
+  school: "Philippine Christian University – Dasmariñas (PCU-D)",
+  emails: { pcu: "arocarlos@pcu.edu.ph", personal: "arrilrj.carlos@gmail.com" },
+  motto: "Ad emendationem",
+  mottoMeaning: "to always improve",
+  skills: {
+    Databases: "MySQL for storing and querying data",
+    "Web development":
+      "front-end web apps such as Bouquet Builder, Pomodoro, TTPD Storytelling, the COMSOC PCUD site and the Cavite Rush 3D game",
+    "Interactive media":
+      "TouchDesigner pieces like Blooming Interactive Flower and Wispy Particles",
+    "Computer vision":
+      "hand landmark detection and skeletal visualization (Finger Tracking)",
+    "Virtualization & Linux": "Ubuntu running on Oracle VM VirtualBox",
+    "Networking & cloud": "cloud computing and networking fundamentals",
+    "Version control":
+      "Git and GitHub, with projects hosted on GitHub Pages and Vercel",
+    "Problem solving":
+      "debugging, logic building and turning ideas into working projects",
+    Leadership: "a passion for leading teams and taking initiative",
+    "Time management":
+      "balancing a job with full-time BSIT studies as a working student",
+    "Continuous learning":
+      'picking up new tools and technologies, guided by the motto "Ad emendationem"',
+  },
+  hobbies: ["developing new things", "learning new technologies"],
+  goals: [
+    'to always improve ("Ad emendationem")',
+    "to grow as a developer and as a leader",
+  ],
+  funFacts: [
+    "Arril is a working student, balancing a job with BSIT studies.",
+    'Arril\'s favorite motto is "Ad emendationem", Latin for "to always improve".',
+    "Arril has a passion for leading and enjoys building new things.",
+  ],
+  achievements: [
+    "Balancing a job and full-time BSIT studies as a working student",
+  ],
+  languages: ["HTML", "CSS", "JavaScript", "Python", "Java", "MySQL"],
+};
+
+const ctx = {
+  last: null,
+  name: null,
+  misses: 0,
+  tour: 0,
+  tourActive: false,
+  trivia: null,
+};
+try {
+  ctx.name = localStorage.getItem("eliUser");
+} catch (e) {}
+
+const allItems = palItems;
+const BASE_CHIPS = [
+  "About Arril",
+  "Skills",
+  "Projects",
+  "Take a tour",
+  "Quiz me",
+  "Contact",
+];
+const SECTIONS = {
+  about: ["#about", "the intro"],
+  home: ["#about", "the intro"],
+  top: ["#about", "the top"],
+  gallery: [".gallery", "the gallery"],
+  photo: [".gallery", "the gallery"],
+  project: ["#showcase", "the featured projects"],
+  featured: ["#showcase", "the featured projects"],
+  archive: ["#profile", "the personal profile"],
+  profile: ["#profile", "the personal profile"],
+  folder: ["#profile", "the personal profile"],
+  contact: ["#contactSection", "the contact section"],
+  footer: ["footer", "the footer"],
+};
+const jokes = [
+  "Why do programmers prefer dark mode? Because light attracts bugs.",
+  "There are 10 kinds of people: those who understand binary and those who don't.",
+  "A SQL query walks into a bar, sees two tables and asks: can I join you?",
+  "My code worked first try. I'm still suspicious.",
+  "Why was the computer cold? It left its Windows open.",
+  "I would tell you a UDP joke, but you might not get it.",
+];
+const facts = [
+  "Arril balances a job with full-time BSIT studies as a working student.",
+  "The Ubuntu setup runs on Oracle VM VirtualBox.",
+  "The TouchDesigner pieces react to hand tracking in real time.",
+  "Six of the web projects are live online, hosted on Vercel, GitHub Pages and InfinityFree.",
+  "Cavite Rush is a 3D first-person motorcycle booking game set in Cavite.",
+  "This portfolio has a hidden search: press Ctrl+K or the / key.",
+];
+let jokeI = 0,
+  factI = 0;
+
+const ALIAS = {
+  "BLOOMING INTERACTIVE FLOWER": ["flower", "blooming"],
+  "WISPY PARTICLES": ["wispy", "particles"],
+  "FINGER TRACKING": ["finger", "hand tracking", "landmark"],
+  "BOUQUET BUILDER": ["bouquet", "boquet", "bouquet builder"],
+  POMODORO: ["pomodoro", "focus timer", "timer"],
+  "TTPD STORYTELLING": ["ttpd", "storytelling"],
+  "COMSOC PCUD": ["comsoc", "coinnect", "computer society"],
+  "CAVITE RUSH": ["cavite rush", "cavite", "motorcycle", "driving game"],
+  "CET LABORATORY INVENTORY": ["cet laboratory inventory", "cet inventory", "cet", "inventory"],
+  "WEB DEVELOPMENT": ["web development", "front end", "frontend"],
+  "INTERACTIVE MEDIA": ["interactive media"],
+  "COMPUTER VISION": ["computer vision"],
+  "VERSION CONTROL": ["version control", "git", "github"],
+  "SYSTEMS & CLOUD": ["cloud", "ubuntu", "virtualbox", "linux", "networking", "network", "virtual"],
+  "PROBLEM SOLVING": ["problem solving", "debugging"],
+  "CONTINUOUS LEARNING": ["continuous learning", "keep learning"],
+};
+
+const norm = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+function kwHit(q, w) {
+  const e = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const prefix = w.length >= 5 || w.includes(" ");
+  return new RegExp(
+    prefix ? `(^|\\s)${e}` : `(^|\\s)${e}(?:s|es)?(?:\\s|$)`,
+  ).test(q);
+}
+const findItem = (q) =>
+  allItems.find(({ p }) =>
+    [norm(p.name), ...(ALIAS[p.name] || [])].some((a) => kwHit(q, a)),
+  );
+const R = (text, actions = [], chips = [], last = null) => ({
+  text,
+  actions,
+  chips,
+  last,
+});
+const actItem = (it) => ({
+  label: `Open ${it.p.name}`,
+  fn: () => choosePal(it),
+});
+const actFolder = (k) => ({
+  label: `Open ${folderData[k].name}`,
+  fn: () => $(`.folder-item[data-folder="${k}"]`).click(),
+});
+const goTo = (sel) => {
+  const el = document.querySelector(sel);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+const totalFiles = () =>
+  Object.values(folderData).reduce((n, f) => n + f.files, 0);
+const liveItems = () => allItems.filter(({ p }) => p.live);
+const shuffle = (a) => {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+};
+const copyText = (t) =>
+  navigator.clipboard.writeText(t).then(() => {
+    toast.textContent = `Copied: ${t}`;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2000);
+  });
+const contactActions = () => [
+  {
+    label: "Email PCU mail",
+    fn: () => (location.href = `mailto:${PROFILE.emails.pcu}`),
+  },
+  {
+    label: "Email Gmail",
+    fn: () => (location.href = `mailto:${PROFILE.emails.personal}`),
+  },
+  { label: "Copy personal email", fn: () => copyText(PROFILE.emails.personal) },
+];
+const goContact = { label: "Go to contact", fn: () => goTo("#contactSection") };
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const nm = () => (ctx.name ? ", " + ctx.name : "");
+const closers = [
+  "Anything else you'd like to know?",
+  "Want to dig into something else? 😊",
+  "I'm happy to share more if you're curious!",
+  "Ask me anything, I love questions. ✨",
+  "Feel free to keep exploring!",
+];
+const joinList = (a) =>
+  a.length < 2
+    ? a.join("")
+    : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
