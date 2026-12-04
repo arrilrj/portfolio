@@ -742,3 +742,191 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest("#themePicker")) setThemeMenu(false);
 });
 
+const menuBtn = $("#menuBtn"),
+  mobileMenu = $("#mobileMenu");
+function setMenu(open) {
+  mobileMenu.classList.toggle("open", open);
+  menuBtn.setAttribute("aria-expanded", open);
+  menuBtn.innerHTML = `<i data-lucide="${open ? "x" : "menu"}"></i>`;
+  lucide.createIcons();
+}
+menuBtn.addEventListener("click", () =>
+  setMenu(!mobileMenu.classList.contains("open")),
+);
+$$("a", mobileMenu).forEach((a) =>
+  a.addEventListener("click", () => setMenu(false)),
+);
+
+$$(".folder-item").forEach((it) => {
+  it.tabIndex = 0;
+  it.setAttribute("role", "button");
+  it.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      it.click();
+    }
+  });
+});
+
+const pvOverlay = $("#previewOverlay"),
+  pvFrame = $("#pvFrame"),
+  pvStage = $("#pvStage"),
+  pvLoading = $("#pvLoading");
+let pvUrl = "";
+function openPreview(name) {
+  const p = Object.values(folderData)
+    .flatMap((f) => f.projects)
+    .find((x) => x.name === name);
+  if (!p) return;
+  if (p.external) {
+    window.open(p.link, "_blank", "noopener");
+    return;
+  }
+  pvUrl = p.link;
+  $("#pvTitle").textContent = p.name;
+  $("#pvOpen").href = p.link;
+  pvStage.classList.remove("mobile");
+  pvLoading.hidden = false;
+  pvFrame.src = p.link;
+  pvOverlay.classList.add("active");
+}
+function closePreview() {
+  pvOverlay.classList.remove("active");
+  pvFrame.src = "about:blank";
+}
+pvFrame.addEventListener("load", () => (pvLoading.hidden = true));
+$("#pvClose").addEventListener("click", closePreview);
+$("#pvReload").addEventListener("click", () => {
+  pvLoading.hidden = false;
+  pvFrame.src = pvUrl;
+});
+$("#pvDesktop").addEventListener("click", () =>
+  pvStage.classList.remove("mobile"),
+);
+$("#pvMobile").addEventListener("click", () => pvStage.classList.add("mobile"));
+modalBody.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-preview]");
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  openPreview(a.dataset.preview);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || lightboxOverlay.classList.contains("active"))
+    return;
+  if (palette.classList.contains("active")) closePalette();
+  else if (chat.classList.contains("open")) setChat(false);
+  else if (pvOverlay.classList.contains("active")) closePreview();
+  else if (modalOverlay.classList.contains("active"))
+    modalOverlay.classList.remove("active");
+  else if (themeMenu.classList.contains("open")) setThemeMenu(false);
+  else setMenu(false);
+});
+const palette = $("#palette");
+const layers = [modalOverlay, pvOverlay, lightboxOverlay, palette];
+const lockScroll = () => {
+  document.body.style.overflow = layers.some((o) =>
+    o.classList.contains("active"),
+  )
+    ? "hidden"
+    : "";
+};
+layers.forEach((o) =>
+  new MutationObserver(lockScroll).observe(o, {
+    attributes: true,
+    attributeFilter: ["class"],
+  }),
+);
+
+const allProjects = Object.values(folderData).flatMap((f) => f.projects);
+const chipsEl = $("#chips"),
+  gridEl = $("#showcaseGrid");
+// Only these show in "Featured Projects" (the Projects folder still holds all of them)
+const FEATURED_NAMES = [
+  "BLOOMING INTERACTIVE FLOWER",
+  "TTPD STORYTELLING",
+  "CAVITE RUSH",
+];
+const featured = FEATURED_NAMES.map((n) =>
+  folderData.projects.projects.find((p) => p.name === n),
+).filter(Boolean);
+let activeChip = "All";
+
+function renderShowcase() {
+  const list =
+    activeChip === "All"
+      ? featured
+      : featured.filter((p) => p.tag === activeChip);
+  $("#showcaseCount").textContent =
+    `${String(list.length).padStart(2, "0")} projects`;
+  gridEl.innerHTML = list
+    .map(
+      (
+        p,
+      ) => `<button class="sc-card" data-name="${p.name}" data-hover data-sound="hover">
+        <span class="sc-img"><img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.closest('.sc-card').classList.add('img-fail')" />${p.live ? '<span class="sc-live"><span class="live-dot"></span>Live</span>' : ""}</span>
+        <span class="sc-body"><span class="sc-tag">${p.tag}</span><span class="sc-name">${p.name}</span><span class="sc-desc">${p.desc}</span>
+        <span class="sc-cta">${p.external ? "Visit site" : p.live ? "Open preview" : "View image"}<i data-lucide="arrow-up-right"></i></span></span></button>`,
+    )
+    .join("");
+  lucide.createIcons();
+}
+const tags = ["All", ...new Set(featured.map((p) => p.tag))];
+chipsEl.innerHTML = tags
+  .map(
+    (t) =>
+      `<button class="chip${t === "All" ? " active" : ""}" data-tag="${t}" data-hover>${t}</button>`,
+  )
+  .join("");
+chipsEl.addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  activeChip = chip.dataset.tag;
+  $$(".chip", chipsEl).forEach((c) => c.classList.toggle("active", c === chip));
+  renderShowcase();
+});
+gridEl.addEventListener("click", (e) => {
+  const card = e.target.closest(".sc-card");
+  if (!card) return;
+  const p = featured.find((x) => x.name === card.dataset.name);
+  if (p.live && !p.lightbox) openPreview(p.name);
+  else
+    openModalGalleryLightbox([{ img: p.img, name: p.name, site: p.site }], 0);
+});
+renderShowcase();
+
+$("#contactForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const subject = encodeURIComponent(`Portfolio message from ${f.get("name")}`);
+  const body = encodeURIComponent(
+    `${f.get("message")}\n\nFrom: ${f.get("name")} (${f.get("email")})`,
+  );
+  location.href = `mailto:arocarlos@pcu.edu.ph?subject=${subject}&body=${body}`;
+  toast.textContent = "Opening your email app…";
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2200);
+  e.target.reset();
+});
+
+let touchX = 0;
+lightboxOverlay.addEventListener(
+  "touchstart",
+  (e) => (touchX = e.changedTouches[0].clientX),
+  { passive: true },
+);
+lightboxOverlay.addEventListener("touchend", (e) => {
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 50) (dx > 0 ? lightboxPrev : lightboxNext).click();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (
+    e.key.toLowerCase() === "t" &&
+    !e.target.closest("input, textarea") &&
+    !e.ctrlKey &&
+    !e.metaKey
+  )
+    $("#invertBtn").click();
+});
+
