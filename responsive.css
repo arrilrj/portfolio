@@ -94,3 +94,15 @@
 @media (min-width: 601px) and (max-width: 1023px) {
   .hop { margin-left: 72px; }
 }
+
+/* ── Loading screen: keep the name and subtitle centered ── */
+.loader-center { width: 100%; padding-inline: 24px; }
+/* balances the letter spacing that trails the last letter */
+.loader-title { padding-left: 0.15em; }
+.loader-sub {
+  max-width: 100%;
+  text-align: center;
+  line-height: 1.8;
+  padding-left: 0.3em;
+  text-wrap: balance;
+}
