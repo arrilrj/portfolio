@@ -162,8 +162,8 @@
 @media (max-width: 768px) {
   /* floating card with space around it, chat button visible below */
   #chat {
-    left: 20px;
-    right: 20px;
+    left: clamp(20px, 7vw, 32px);
+    right: clamp(20px, 7vw, 32px);
     bottom: calc(88px + env(safe-area-inset-bottom));
     width: auto;
     max-width: 360px;
@@ -177,7 +177,7 @@
 
   #modalOverlay {
     align-items: center;
-    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+    padding: 24px clamp(20px, 7vw, 32px) calc(24px + env(safe-area-inset-bottom));
   }
   #modalOverlay .modal {
     width: 100%;
