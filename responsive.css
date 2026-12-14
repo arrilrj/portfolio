@@ -106,3 +106,54 @@
   padding-left: 0.3em;
   text-wrap: balance;
 }
+
+/* ── Phone: cards inside the folders in two columns, like the gallery ── */
+@media (max-width: 600px) {
+  #modalBody .modal-projects:not(.modal-projects-single) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 18px 16px 16px;
+  }
+  #modalBody .modal-project { border-width: 2px; }
+
+  /* Skills, Journey, Growth cards */
+  #modalBody .modal-info-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    grid-column: auto;
+    text-align: left;
+    min-width: 0;
+    gap: 6px;
+    padding: 8px 8px 12px;
+    border-width: 2px;
+  }
+  #modalBody .modal-info-art { max-width: none; aspect-ratio: 1; margin-bottom: 4px; }
+  #modalBody .modal-info-name {
+    font: 600 14px/1.3 "Space Grotesk", sans-serif;
+    font-style: normal;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  #modalBody .modal-info-desc { font: 12px/1.5 "Space Grotesk", sans-serif; max-width: none; }
+  #modalBody .modal-info-tag { letter-spacing: 0.08em; }
+  /* the timeline line needs one column, so keep only the step number */
+  #modalBody .layout-journey::before { display: none; }
+  #modalBody .layout-journey .modal-info-card::before {
+    left: auto;
+    right: 4px;
+    top: 4px;
+    width: 24px;
+    height: 24px;
+    z-index: 2;
+    box-shadow: none;
+  }
+
+  /* Project cards: tall photo with the title at the bottom */
+  #modalBody .modal-project-img,
+  #modalBody .modal-project-pdf-placeholder { aspect-ratio: 3 / 4; }
+  #modalBody .modal-project-overlay { padding: 10px; }
+  #modalBody .modal-project-desc { display: none; }
+  #modalBody .modal-project-name { font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+}
