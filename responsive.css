@@ -157,3 +157,30 @@
   #modalBody .modal-project-desc { display: none; }
   #modalBody .modal-project-name { font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
 }
+
+/* ── Phone and tablet: space and a border around the chat and folder popups ── */
+@media (max-width: 768px) {
+  #chat {
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 520px;
+    margin-inline: auto;
+    height: calc(100dvh - 110px);
+    max-height: 640px;
+    border: 3px solid var(--pink-deep);
+    border-radius: 22px;
+  }
+
+  #modalOverlay {
+    align-items: center;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  #modalOverlay .modal {
+    width: 100%;
+    max-height: 100%;
+    border: 3px solid var(--pink-deep);
+    border-radius: 18px;
+  }
+}
